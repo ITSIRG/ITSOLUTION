@@ -1,843 +1,1589 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Location Tracker - Client & Admin</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Leaflet.js CSS & JS for Interactive Maps -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        body {
-            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
-        }
-        /* Custom pulsing animation for live markers */
-        @keyframes pulse-ring {
-            0% { transform: scale(0.8); opacity: 0.8; }
-            100% { transform: scale(2.4); opacity: 0; }
-        }
-        .marker-pulse-client::before {
-            content: '';
-            position: absolute;
-            width: 36px;
-            height: 36px;
-            left: -8px;
-            top: -8px;
-            border-radius: 50%;
-            background-color: rgba(37, 99, 235, 0.5);
-            animation: pulse-ring 1.8s infinite ease-out;
-        }
-        .marker-pulse-admin::before {
-            content: '';
-            position: absolute;
-            width: 36px;
-            height: 36px;
-            left: -8px;
-            top: -8px;
-            border-radius: 50%;
-            background-color: rgba(220, 38, 38, 0.4);
-            animation: pulse-ring 2.2s infinite ease-out;
-        }
-        /* Ensure map renders smoothly */
-        #admin-map {
-            height: 100%;
-            min-height: 420px;
-            width: 100%;
-            z-index: 1;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+
+  <!-- PWA Manifest & iOS Support -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-1.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CCTNS Training" />
+  <title>CCTNS Training Analytics Dashboard | Commissionerate Lucknow</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: #e2e8f0; }
+    .brand-font { font-family: 'Orbitron', sans-serif; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* ================= PWA SPLASH SCREEN ================= */
+    #appSplash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #111c33 0%, #0b1120 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #appSplash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 104px;
+      height: 104px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      animation: iconPulse 1.4s ease-in-out infinite;
+    }
+
+    .splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+
+    .splash-title {
+      font-family: 'Orbitron', sans-serif;
+      color: #f8fafc;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 20px 0 6px;
+      letter-spacing: 0.6px;
+      text-align: center;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .splash-subtitle {
+      color: #38bdf8;
+      font-size: 12px;
+      font-weight: 500;
+      margin: 0 0 22px;
+      letter-spacing: 0.4px;
+      text-align: center;
+      animation: fadeUp 0.5s ease 0.15s forwards;
+    }
+
+    .splash-loader {
+      width: 170px;
+      height: 4px;
+      background: rgba(56, 189, 248, 0.15);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .splash-loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 99px;
+      animation: loadProgress 1.35s ease-in-out forwards;
+    }
+
+    /* ================= PWA INSTALL BUTTON & OVERLAY ================= */
+    .btn-install-animated {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #0284c7;
+      color: #ffffff;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      animation: pulseGlow 2s infinite;
+      transition: background 0.2s ease;
+    }
+
+    .btn-install-animated:hover {
+      background: #0369a1;
+    }
+
+    #installOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #installOverlay.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .install-card {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 28px 36px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      transform: scale(0.8);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .checkmark {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+    }
+
+    .checkmark-circle {
+      stroke: #22c55e;
+      stroke-width: 3;
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    .checkmark-check {
+      stroke: #22c55e;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+    }
+
+    @keyframes iconPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(56, 189, 248, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      70% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    @keyframes fadeUp {
+      0% { transform: translateY(6px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      60% { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    @keyframes popIn {
+      to { transform: scale(1); }
+    }
+
+    @keyframes stroke {
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableArea, #printableArea * { visibility: visible; }
+      #printableArea {
+        position: absolute; left: 0; top: 0; width: 100%;
+        background-color: #ffffff !important; color: #000000 !important; padding: 10px;
+      }
+      #printableArea th {
+        background-color: #f1f5f9 !important;
+        color: #000000 !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .no-print { display: none !important; }
+    }
+
+    .install-app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .install-app-btn:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      transform: translateY(-1px);
+    }
+
+    @media print {
+      .install-app-btn {
+        display: none !important;
+      }
+    }
+
+    /* ================= INTERACTIVE THEME LINK / BUTTON ================= */
+    .rahul-tool-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.45), rgba(15, 23, 42, 0.92));
+      color: #e0f2fe;
+      text-decoration: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .rahul-tool-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(56, 189, 248, 0.35),
+        transparent
+      );
+      transition: left 0.55s ease;
+    }
+
+    .rahul-tool-btn:hover::before {
+      left: 140%;
+    }
+
+    .rahul-tool-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.75), rgba(15, 23, 42, 0.95));
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .rahul-tool-btn:active {
+      transform: scale(0.97);
+    }
+
+    .rahul-tool-btn .dl-icon {
+      color: #38bdf8;
+      transition: transform 0.25s ease;
+    }
+
+    .rahul-tool-btn:hover .dl-icon {
+      transform: translateY(2px);
+      color: #ffffff;
+    }
+
+    .rahul-tool-btn .version-pill {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .rahul-tool-btn.downloading {
+      border-color: #22c55e;
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.35);
+    }
+
+    /* ================= PDF PREVIEW MODAL ================= */
+    .pdf-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 10, 20, 0.85);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .pdf-modal-overlay.active {
+      display: flex;
+    }
+
+    .pdf-modal-window {
+      width: 100%;
+      max-width: 960px;
+      height: 90vh;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 20px rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pdf-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      color: #f8fafc;
+      gap: 10px;
+    }
+
+    .pdf-modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pdf-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .pdf-modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .pdf-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pdf-action-btn {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .close-btn { background: #ef4444; padding: 7px 11px; }
+    .close-btn:hover { background: #dc2626; }
+
+    .pdf-modal-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #334155;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #pdfPreviewFrame {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      display: block;
+      background: #ffffff;
+      border: none;
+    }
+
+    .pdf-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+      font-size: 15px;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-2.5">
-                <div class="bg-blue-600 p-2 rounded-xl shadow-md shadow-blue-600/30">
-                    <i data-lucide="navigation" class="w-5 h-5 text-white"></i>
-                </div>
-                <div>
-                    <h1 class="font-bold text-lg tracking-tight text-white leading-none">LiveTrack <span class="text-blue-400">Pro</span></h1>
-                    <p class="text-xs text-slate-400 mt-0.5">रियल-टाइम लोकेशन ट्रैकिंग सिस्टम</p>
-                </div>
-            </div>
+  <!-- 1. PWA SPLASH SCREEN -->
+  <div id="appSplash">
+    <div class="splash-logo-wrap">
+      <img src="icon-1.png" alt="iGOT Dashboard Logo">
+    </div>
+    <h2 class="splash-title">CCTNS Training Analytics</h2>
+    <p class="splash-subtitle">Commissionerate Lucknow</p>
+    <div class="splash-loader">
+      <div class="splash-loader-bar"></div>
+    </div>
+  </div>
 
-            <!-- View Mode Switcher -->
-            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-center">
-                <button id="btn-mode-split" onclick="switchMode('split')" class="mode-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow">
-                    <i data-lucide="columns" class="w-4 h-4"></i>
-                    <span>Split Demo</span>
-                </button>
-                <button id="btn-mode-client" onclick="switchMode('client')" class="mode-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
-                    <i data-lucide="smartphone" class="w-4 h-4"></i>
-                    <span>Client Page</span>
-                </button>
-                <button id="btn-mode-admin" onclick="switchMode('admin')" class="mode-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
-                    <i data-lucide="map" class="w-4 h-4"></i>
-                    <span>Admin Page</span>
-                </button>
-            </div>
+  <!-- 2. PWA INSTALL SUCCESS OVERLAY (Dark Theme) -->
+  <div id="installOverlay">
+    <div class="install-card">
+      <svg class="checkmark" viewBox="0 0 52 52">
+        <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+        <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+      </svg>
+      <h3 style="margin: 0 0 6px; color: #f8fafc; font-family: 'Orbitron', sans-serif; font-size: 16px;">App Installed!</h3>
+      <p style="margin: 0; color: #94a3b8; font-size: 13px;">
+        CCTNS Analytics Dashboard ab aapki Home Screen par taiyar hai.
+      </p>
+    </div>
+  </div>
 
-            <!-- Sync Status Indicator -->
-            <div class="hidden lg:flex items-center gap-2 text-xs bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
-                <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="sync-label" class="text-slate-300">Live Sync Active</span>
-            </div>
+  <script>
+    (function () {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const splash = document.getElementById('appSplash');
+
+      if (!isStandalone) {
+        if (splash) splash.remove();
+        return;
+      }
+
+      setTimeout(() => {
+        if (splash) {
+          splash.classList.add('hide');
+          setTimeout(() => splash.remove(), 450);
+        }
+      }, 1500);
+    })();
+  </script>
+
+  <!-- Top Navbar -->
+  <header class="glass-card sticky top-0 z-40 border-b border-cyan-500/30 px-6 py-4 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-400 font-bold text-xl">
+          📊
         </div>
-    </header>
+        <div>
+          <h1 class="brand-font text-lg md:text-xl font-bold text-cyan-400 tracking-wide">
+            IT SOLUTION
+          </h1>
+          <p class="text-xs text-slate-400">One Solution For Any Computer Related Problems</p>
+        </div>
+      </div>
 
-    <!-- Custom Toast / Alert Box (Replaces browser alert) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="syncStatusBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          ⏳ Connecting to Cloud...
+        </span>
 
-    <!-- Main Workspace Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5">
-        <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+        <button id="pwaInstallBtn" class="install-app-btn" style="display: none;" title="Install Dashboard App">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install App</span>
+        </button>
 
-            <!-- ================= CLIENT PANEL ================= -->
-            <section id="client-panel" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col">
-                <!-- Client Header -->
-                <div class="bg-gradient-to-r from-blue-900/40 to-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="bg-blue-500/20 text-blue-400 p-2 rounded-lg border border-blue-500/30">
-                            <i data-lucide="user-check" class="w-5 h-5"></i>
-                        </span>
-                        <div>
-                            <h2 class="font-bold text-base text-white">Client Page (यूजर पेज)</h2>
-                            <p class="text-xs text-slate-400">अपनी लाइव लोकेशन Admin को भेजें</p>
-                        </div>
-                    </div>
-                    <span id="client-badge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">
-                        Offline
-                    </span>
-                </div>
+        <button id="adminToggleBtn" onclick="openAdminModal()" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-500/20 transition">
+          🔐 Admin Panel
+        </button>
+      </div>
+    </div>
+  </header>
 
-                <!-- Client Body -->
-                <div class="p-5 flex-1 flex flex-col justify-between gap-5">
-                    <div class="space-y-4">
-                        <!-- User Name / ID Input -->
-                        <div>
-                            <label for="client-name" class="block text-xs font-medium text-slate-300 mb-1.5">
-                                यूजर का नाम / ID (User Name / ID)
-                            </label>
-                            <div class="relative">
-                                <input type="text" id="client-name" value="User 1 (Rahul)" placeholder="उदाहरण: User 1"
-                                    class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition">
-                                <i data-lucide="edit-3" class="w-4 h-4 text-slate-500 absolute right-3.5 top-3"></i>
-                            </div>
-                        </div>
+  <!-- Admin Control Drawer -->
+  <section id="adminPanelBar" class="hidden no-print bg-gradient-to-r from-indigo-950 via-slate-900 to-cyan-950 border-b border-cyan-400/40 px-6 py-5">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40 rounded">Admin Cloud Mode</span>
+          <h2 class="text-base font-bold text-white">डेटा अपडेट पैनल</h2>
+        </div>
+        <p class="text-xs text-slate-300 mt-1">
+          <span class="text-cyan-300 font-semibold">नीचे टेबल में सीधे Posting Unit एडिट करके ✔️ दबाएँ</span>
+        </p>
+      </div>
+      <button onclick="logoutAdmin()" class="px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-xs font-semibold transition">
+        🚪 Logout
+      </button>
+    </div>
+  </section>
 
-                        <!-- Permission & Accept Card -->
-                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
-                            <div class="flex items-start gap-3">
-                                <div class="p-2 bg-amber-500/10 text-amber-400 rounded-lg mt-0.5">
-                                    <i data-lucide="map-pin" class="w-5 h-5"></i>
-                                </div>
-                                <div class="text-xs text-slate-300 leading-relaxed">
-                                    <p class="font-semibold text-white text-sm mb-0.5">लोकेशन शेयरिंग अनुमति (Location Permission)</p>
-                                    नीचे दिए गए <span class="text-emerald-400 font-semibold">ACCEPT & SHARE LOCATION</span> बटन पर क्लिक करते ही आपकी GPS लोकेशन Admin के मैप पर लाइव दिखने लगेगी।
-                                </div>
-                            </div>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 space-y-6">
 
-                            <!-- Primary Accept Button -->
-                            <button id="btn-accept-location" onclick="startClientTracking()"
-                                class="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-emerald-900/40 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
-                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                                <span>ACCEPT & SHARE LOCATION</span>
-                            </button>
+    <!-- Important Links -->
+    <div class="glass-card rounded-xl p-5 no-print">
+      <h3 class="text-sm font-semibold text-slate-200 mb-4">Important Links</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-stretch no-print">
+                <a href="https://www.digitalpolice.gov.in" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="DIGITAL POLICE">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">DIGITAL POLICE</p>
+        </a>
 
-                            <!-- Stop Sharing Button (Hidden initially) -->
-                            <button id="btn-stop-location" onclick="stopClientTracking()"
-                                class="hidden w-full py-3 px-4 bg-rose-600/90 hover:bg-rose-600 active:scale-[0.99] text-white font-semibold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
-                                <i data-lucide="square" class="w-4 h-4"></i>
-                                <span>STOP SHARING (लोकेशन बंद करें)</span>
-                            </button>
-                        </div>
+          <a href="https://www.cyberpolice.nic.in" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="CYBER POLICE">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">CYBER POLICE</p>
+          </a>
 
-                        <!-- Simulation Controls (For testing live movement toward Admin) -->
-                        <div class="bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-4 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <i data-lucide="route" class="w-4 h-4 text-indigo-400"></i>
-                                    <span class="text-xs font-bold text-indigo-300 uppercase tracking-wider">Live Movement Simulator</span>
-                                </div>
-                                <span id="sim-status-tag" class="text-[11px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/50">Test Mode</span>
-                            </div>
-                            <p class="text-xs text-slate-400">
-                                यदि आप एक ही जगह बैठकर चेक करना चाहते हैं कि यूजर के Admin की तरफ बढ़ने पर मैप पर मूवमेंट कैसा दिखेगा, तो नीचे क्लिक करें:
-                            </p>
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <button id="btn-simulate-move" onclick="toggleSimulateMovement()"
-                                    class="flex-1 py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow cursor-pointer">
-                                    <i data-lucide="play" class="w-4 h-4"></i>
-                                    <span id="sim-btn-text">Simulate Move Toward Admin</span>
-                                </button>
-                                <button onclick="resetSimulationStart()" title="Reset Client Position"
-                                    class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1 cursor-pointer">
-                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                    <span>Reset</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+<a href="https://www.uppolice.gov.in" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="UP POLICE">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">UP POLICE</p>
+        </a>
 
-                    <!-- Live Coordinates Telemetry Box -->
-                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <span class="text-xs font-semibold text-slate-400">लाइव GPS टेलीमेट्री (Telemetry)</span>
-                            <span id="client-live-status" class="text-xs font-medium text-slate-500">Waiting for ACCEPT...</span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2 text-center">
-                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800/80">
-                                <div class="text-[10px] text-slate-400 uppercase">Latitude</div>
-                                <div id="client-lat" class="text-xs sm:text-sm font-mono font-semibold text-blue-400 mt-0.5">--.----</div>
-                            </div>
-                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800/80">
-                                <div class="text-[10px] text-slate-400 uppercase">Longitude</div>
-                                <div id="client-lng" class="text-xs sm:text-sm font-mono font-semibold text-blue-400 mt-0.5">--.----</div>
-                            </div>
-                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800/80">
-                                <div class="text-[10px] text-slate-400 uppercase">Accuracy</div>
-                                <div id="client-acc" class="text-xs sm:text-sm font-mono font-semibold text-emerald-400 mt-0.5">-- m</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+<a href="https://www.cyberpolice.uppolice.gov.in" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="UP CYBER POLICE">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">UP CYBR POLICE</p>
+        </a>
 
-            <!-- ================= ADMIN PANEL ================= -->
-            <section id="admin-panel" class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col">
-                <!-- Admin Header -->
-                <div class="bg-gradient-to-r from-rose-950/40 to-slate-900 px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="bg-rose-500/20 text-rose-400 p-2 rounded-lg border border-rose-500/30">
-                            <i data-lucide="shield-check" class="w-5 h-5"></i>
-                        </span>
-                        <div>
-                            <h2 class="font-bold text-base text-white">Admin Page (एडमिन लाइव मैप)</h2>
-                            <p class="text-xs text-slate-400">यूजर की लाइव लोकेशन और मूवमेंट ट्रैक करें</p>
-                        </div>
-                    </div>
+          <a href="https://www.lucknowpolice.up.gov.in" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="LUCKNOW POLICE">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">LUCKNOW POLICE</p>
+          </a>
 
-                    <!-- Admin Controls -->
-                    <div class="flex items-center gap-2">
-                        <button onclick="useAdminRealGPS()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 rounded-lg border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="Use My Current GPS as Admin Location">
-                            <i data-lucide="crosshair" class="w-3.5 h-3.5 text-rose-400"></i>
-                            <span>My GPS</span>
-                        </button>
-                        <button onclick="fitMapBounds()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 rounded-lg border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="Center Map">
-                            <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-blue-400"></i>
-                            <span>Fit View</span>
-                        </button>
-                    </div>
-                </div>
+                  <a href="https://www.uppolice.gov.in" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="UP TRAFFIC">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">UP TRAFFIC</p>
+          </a>
 
-                <!-- Live Stats Bar on Admin Screen -->
-                <div class="grid grid-cols-3 divide-x divide-slate-800 bg-slate-950 border-b border-slate-800 text-center py-2.5 px-2">
-                    <div>
-                        <div class="text-[11px] text-slate-400">Client Status</div>
-                        <div id="admin-client-status" class="text-xs sm:text-sm font-bold text-slate-400 mt-0.5">Waiting...</div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] text-slate-400">दूरी (Distance to Admin)</div>
-                        <div id="admin-distance" class="text-xs sm:text-sm font-bold text-amber-400 mt-0.5">--</div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] text-slate-400">मूवमेंट (Movement)</div>
-                        <div id="admin-movement-state" class="text-xs sm:text-sm font-bold text-blue-400 mt-0.5">Idle</div>
-                    </div>
-                </div>
+                  <a href="https://i4c.mha.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="I4C">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">I4C</p>
+          </a>
 
-                <!-- Interactive Map Container -->
-                <div class="relative flex-1 min-h-[400px] bg-slate-950">
-                    <div id="admin-map"></div>
+                  <a href="https://cybercrime.gov.in/home" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="NCRP PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">NCRP PORTAL</p>
+          </a>
 
-                    <!-- Floating Map Helper Hint -->
-                    <div class="absolute bottom-3 left-3 z-[400] bg-slate-900/90 backdrop-blur-md border border-slate-700/80 px-3 py-2 rounded-xl text-[11px] text-slate-300 shadow-lg max-w-xs">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                            <span><strong>Admin:</strong> मैप पर कहीं भी क्लिक करके Admin लोकेशन बदलें</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
-                            <span><strong>Client:</strong> ACCEPT दबाते ही लाइव लोकेशन दिखेगी</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                  <a href="https://lesp.ncmec.org/share/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="NCMEC PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">NCMEC PORTAL</p>
+          </a>
+
+                  <a href="https://jcct-i4c.mha.gov.in/Login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="SAMANVAYA PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">SAMANVAYA PORTAL</p>
+          </a>
+
+<a href="https://sahyog.mha.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="SAHYOG PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">SAHYOG PORTAL</p>
+          </a>
+
+<a href="https://cytrain.ncrb.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="CYTRAIN PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">CYTRAIN PORTAL</p>
+          </a>
+
+<a href="https://www.staysafeonline.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="NCSAM PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">NCSAM PORTAL</p>
+          </a>
+
+<a href="http://10.135.55.21/cctnsweb/login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="ONLINE CCTNS">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">ONLINE CCTNS</p>
+        </a>
+
+        <a href="https://cctnsup.gov.in/CCTNSWEB/Login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="CAS REPORTS">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">CAS REPORTS</p>
+        </a>
+
+        <a href="https://yaksh.ai" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="YAKSH AI">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">YAKSH AI</p>
+        </a>
+
+        <a href="https://ts.uppolice.gov.in/uppssoauth/SSOAuthentication.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="UP POLICE SSO PORTAL">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">UP POLICE SSO PORTAL</p>
+        </a>
+
+        <a href="https://missionvatsalya.wcd.gov.in/login" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="VATSALYA PORTAL">
+          <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">VATSALYA PORTAL</p>
+        </a>
+
+          <a href="https://irad.parivahan.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="IDAR PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">IDAR PORTAL</p>
+          </a>
+
+          <a href="https://udaan.up.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="UDDAN PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">UDAAN PORTAL</p>
+          </a>
+
+          <a href="https://saccess.nic.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="SACCESS NIC">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">SACCESS NIC</p>
+          </a>
+
+          <a href="https://ts.uppolice.gov.in/CCTVStatusMonitoring/index.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="CCTV MONITRING">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">CCTV MONITORING</p>
+          </a>
+
+          <a href="https://ts.uppolice.gov.in/SupportApplication/Login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="HELPDESK PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">HELPDESK PORTAL</p>
+          </a>
+
+          <a href="https://www.igotkarmayogi.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="IGOT KARMYOGI">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">IGOT KARMYOGI</p>
+          </a>
+
+          <a href="https://ts.uppolice.gov.in/CCTNS-Training/index.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="CCTNS TRAINING">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">CCTNS TRAINING</p>
+          </a>
+
+          <a href="https://cad.up112.in:72/policestationmodule/Login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="112 EVENT CLOSER">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">112 EVENT CLOSER</p>
+          </a>
+
+          <a href="https://www.ceir.gov.in/General/index.jsp" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="CEIR PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">CEIR PORTAL</p>
+          </a>
+
+          <a href="https://savera.112.up.gov.in/srcitizen" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="SAVERA PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">SAVERA PORTAL</p>
+          </a>
+
+          <a href="https://edistrict.up.gov.in/edistrictup/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="E DISTRCT">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">E DISTRCT</p>
+          </a>
+
+          <a href="https://ehrms.upsdc.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="MANAV SAMPADA">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">MANAV SAMPADA</p>
+          </a>
+
+          <a href="https://homeguard.up.gov.in/Login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="HOME GAURD">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">HOME GAURD</p>
+          </a>
+
+          <a href="https://ts.uppolice.gov.in/operationtrinetra/login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="OPERATION TRINETRA">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">OPERATION TRINETRA</p>
+          </a>
+
+          <a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="M PASSPORT">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">M PASSPORT</p>
+          </a>
+
+          <a href="https://www.eci.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="ECI">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">ECI</p>
+          </a>
+
+          <a href="https://jansunwai.up.nic.in/login" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="JANSUNWAI PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">JANSUNWAI PORTAL</p>
+          </a>
+
+          <a href="https://up.cmdashboard.nic.in/login.aspx" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="DARPAN">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">DARPAN</p>
+          </a>
+
+          <a href="https://icjs.gov.in" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="ICJS PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">ICJS PORTAL</p>
+          </a>
+
+<a href="https://icjs.gov.in/esakshya" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="ESAKSHYA PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">ESAKSHYA PORTAL</p>
+          </a>
+
+          <a href="https://icjs.gov.in/ITSSO" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="ITSSO PORTAL">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">ITSSO PORTAL</p>
+          </a>
+
+           <a href="https://www.ecourts.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="E COURTS">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">E COURTS</p>
+          </a>
+
+          <a href="https://www.eprosecution.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="E PROSECUTION">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">E PROSECUTION</p>
+          </a>
+
+          <a href="https://shebox.wcd.gov.in/" target="_blank" rel="noopener noreferrer" onclick="triggerToolDownloadFeedback(this)" class="rahul-tool-btn w-full h-full min-h-[60px] min-w-0 p-3 rounded-lg flex items-center justify-center text-center" title="SHE BOX">
+            <p class="text-xs text-slate-400 uppercase font-semibold line-clamp-2">SHE BOX</p>
+          </a>
 
         </div>
-    </main>
+      </div>
+    </div>
 
-    <!-- Firebase SDK (Module) + Real-Time Sync Engine -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Software & Forms Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
+      <div class="glass-card rounded-xl p-5">
+        <h3 class="text-sm font-semibold text-slate-200 mb-4">Important Softwares</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+          <div>
+            <a href="https://get.adobe.com/reader/"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="triggerToolDownloadFeedback(this)"
+               class="rahul-tool-btn"
+               title="Open Adobe Reader">
+              <svg class="dl-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="tool-btn-label">ADOBE READER</span>
+            </a>
+          </div>
 
-        // Initialize Lucide Icons
-        lucide.createIcons();
+          <div>
+            <a href="https://www.office.com/"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="triggerToolDownloadFeedback(this)"
+               class="rahul-tool-btn"
+               title="Open Microsoft Office">
+              <svg class="dl-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="tool-btn-label">MICROSOFT OFFICE</span>
+            </a>
+          </div>
 
-        // ==========================================
-        // 1. STATE & CONFIGURATION
-        // ==========================================
-        // Default Admin coordinates (Lucknow / Uattardhona area, India)
-        let adminLocation = {
-            lat: 26.8467,
-            lng: 80.9462
-        };
+             <div>
+            <a href="https://www.office.com/"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="triggerToolDownloadFeedback(this)"
+               class="rahul-tool-btn"
+               title="Open Microsoft Office">
+              <svg class="dl-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="tool-btn-label">MICROSOFT OFFICE</span>
+            </a>
+          </div>
+ <div>
+            <a href="https://get.adobe.com/reader/"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="triggerToolDownloadFeedback(this)"
+               class="rahul-tool-btn"
+               title="Open Adobe Reader">
+              <svg class="dl-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="tool-btn-label">ADOBE READER</span>
+            </a>
+          </div>
 
-        // Client state
-        let isSharing = false;
-        let isSimulating = false;
-        let geoWatchId = null;
-        let simIntervalId = null;
-        let currentClientPos = null;
-        let previousDistance = null;
-        let clientPathCoords = [];
 
-        // Map & Markers
-        let map = null;
-        let adminMarker = null;
-        let clientMarker = null;
-        let movementPolyline = null;
-        let connectionLine = null;
+        </div>
+      </div>
 
-        // Cross-tab BroadcastChannel for instant local tab sync
-        const channel = new BroadcastChannel('live_location_tracker_channel');
+      <!-- Forms Section -->
+      <div class="glass-card rounded-xl p-6">
+        <h3 class="text-sm font-semibold text-slate-200 mb-4">Important Forms</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 no-print">
+          <div>
+            <a href="javascript:void(0)"
+               data-pdf-url="./gd.pdf"
+               data-doc-title="EL FORM - Preview"
+               onclick="openPdfPreviewModal(this)"
+               class="rahul-tool-btn"
+               title="Preview & Print EL Form">
+              <span class="tool-btn-label">EL FORM</span>
+            </a>
+          </div>
 
-        // Firebase variables (if environment provides config)
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'live-tracker-demo';
+          <div>
+            <a href="javascript:void(0)"
+               data-pdf-url="./gd.pdf"
+               data-doc-title="EL FORM - Preview"
+               onclick="openPdfPreviewModal(this)"
+               class="rahul-tool-btn"
+               title="Preview & Print EL Form">
+              <span class="tool-btn-label">EL FORM</span>
+            </a>
+          </div>
 
-        // ==========================================
-        // 2. INITIALIZE FIREBASE (OPTIONAL CLOUD SYNC)
-        // ==========================================
-        async function initCloudSync() {
-            try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
+          <div>
+            <a href="javascript:void(0)"
+               data-pdf-url="./gd.pdf"
+               data-doc-title="EL FORM - Preview"
+               onclick="openPdfPreviewModal(this)"
+               class="rahul-tool-btn"
+               title="Preview & Print EL Form">
+              <span class="tool-btn-label">EL FORM</span>
+            </a>
+          </div>
 
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                    currentUser = auth.currentUser;
+          <div>
+            <a href="javascript:void(0)"
+               data-pdf-url="./gd.pdf"
+               data-doc-title="EL FORM - Preview"
+               onclick="openPdfPreviewModal(this)"
+               class="rahul-tool-btn"
+               title="Preview & Print EL Form">
+              <span class="tool-btn-label">EL FORM</span>
+            </a>
+          </div>
+          <div>
+            <a href="javascript:void(0)"
+               data-pdf-url="./gd.pdf"
+               data-doc-title="EL FORM - Preview"
+               onclick="openPdfPreviewModal(this)"
+               class="rahul-tool-btn"
+               title="Preview & Print EL Form">
+              <span class="tool-btn-label">EL FORM</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
 
-                    if (currentUser && db) {
-                        document.getElementById('sync-label').textContent = 'Cloud + Tab Sync Active';
-                        const trackerDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'live_tracking', 'active_client');
-                        onSnapshot(trackerDocRef, (snapshot) => {
-                            if (snapshot.exists()) {
-                                const data = snapshot.data();
-                                if (data && data.active) {
-                                    handleIncomingClientLocation(data);
-                                } else {
-                                    handleClientStopped();
-                                }
-                            }
-                        }, (err) => {
-                            console.warn("Cloud listener fallback to local sync:", err.message);
-                        });
-                    }
-                }
-            } catch (e) {
-                console.warn("Running in Local/Multi-Tab Sync Mode:", e.message);
-                document.getElementById('sync-label').textContent = 'Multi-Tab Live Sync';
-            }
+    <!-- Filters (Matched to Sheet Columns: PNO, Name, Rank, Posting District, Posting Unit, Mobile Number) -->
+    <div class="glass-card rounded-xl p-5 no-print">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">🔍 CCTNS PHONEBOOK</h3>
+        <button onclick="resetFilters()" class="text-xs text-cyan-400 hover:underline">Reset All Filters</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">SEARCH PNO / NAME / MOBILE</label>
+          <input type="text" id="searchInput" oninput="applyFilters()" placeholder="ENTER PNO, NAME OR MOBILE..."
+            class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">RANK</label>
+          <select id="rankFilter" onchange="applyFilters()"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="ALL">ALL RANKS</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">POSTING DISTRICT</label>
+         <select id="zoneFilter" onchange="applyFilters()"
+  class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+  <option value="ALL">ALL DISTRICTS</option>
+</select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">POSTING UNIT</label>
+          <select id="unitFilter" onchange="applyFilters()"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="ALL">ALL UNITS</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">MOBILE STATUS</label>
+          <select id="mobileFilter" onchange="applyFilters()"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="ALL">ALL RECORDS</option>
+            <option value="AVAILABLE">MOBILE AVAILABLE</option>
+            <option value="MISSING">MOBILE MISSING</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Table (Matched to Sheet Columns: PNO, Name, Rank, Posting District, Posting Unit, Mobile Number) -->
+    <div id="printableArea" class="glass-card rounded-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <h3 class="text-sm font-semibold text-cyan-300">📋 Personnel Detailed Records</h3>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-400">
+          <span id="tableCountInfo">Showing 0 records</span>
+          <div class="flex items-center gap-1 no-print">
+            <button onclick="changePage(-1)" id="prevPageBtn" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Prev</button>
+            <span id="pageIndicator" class="px-2 text-slate-200 font-medium">1 / 1</span>
+            <button onclick="changePage(1)" id="nextPageBtn" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-900/90 text-slate-300 border-b border-slate-700 uppercase">
+              <th class="py-3 px-4">SR.NO.</th>
+              <th class="py-3 px-4">PNO</th>
+              <th class="py-3 px-4">Name</th>
+              <th class="py-3 px-4">Rank</th>
+              <th class="py-3 px-4">Posting District</th>
+              <th class="py-3 px-4 cursor-pointer hover:text-cyan-400 transition select-none" onclick="toggleSortPostingUnit()">
+                Posting Unit <span id="sortIndicator" class="text-cyan-400">↕️</span>
+              </th>
+              <th class="py-3 px-4">Mobile Number</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Interactive PDF Preview Modal -->
+  <div id="pdfPreviewModal" class="pdf-modal-overlay" aria-hidden="true">
+    <div class="pdf-modal-window">
+      <div class="pdf-modal-header">
+        <div class="pdf-modal-title-group">
+          <span class="pdf-status-dot"></span>
+          <h3 id="pdfModalTitle">EL FORM - Preview</h3>
+        </div>
+        <div class="pdf-modal-actions">
+                    <button type="button" onclick="closePdfPreviewModal()" class="pdf-action-btn close-btn" title="Close Window">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="pdf-modal-body">
+        <div id="pdfLoader" class="pdf-loader">लोड हो रहा है... (Loading PDF Preview...)</div>
+        <iframe id="pdfPreviewFrame" src="" title="PDF Preview" style="width:100%;height:100%;flex:1;display:block;background:#ffffff;border:none;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-cyan-500/40">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="brand-font text-base font-bold text-cyan-400">🔐 CLOUD ADMIN LOGIN</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">डेटा अपडेट करने के लिए Admin क्रेडेंशियल्स दर्ज करें।</p>
+      <form onsubmit="verifyAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Username</label>
+          <input type="text" id="adminUser" required placeholder="Username"
+            class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Password</label>
+          <input type="password" id="adminPass" required placeholder="••••••••"
+            class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-rose-400 font-medium"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-xs text-slate-300 hover:bg-slate-700">Cancel</button>
+          <button type="submit" id="loginSubmitBtn" class="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white">Verify & Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3yrY4ETTYDhiSW5iKuoEDD5B1K-o08O-0rBIWHBtdJpk2PYC5Y0zbLC27ocp-l0Ls/exec";
+    const AUTO_REFRESH_INTERVAL_MS = 120000;
+
+    let masterData = [];
+    let filteredData = [];
+    let currentPage = 1;
+    const rowsPerPage = 15;
+    let adminCreds = null;
+    let isUnitAscending = true;
+
+    let lastKnownUpdatedRaw = "";
+    let isFetchingCloud = false;
+    let autoRefreshTimer = null;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      fetchLiveCloudData(false);
+      startAutoRefresh();
+    });
+
+    function startAutoRefresh() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        if (!document.hidden && !adminCreds) {
+          fetchLiveCloudData(true);
         }
+      }, AUTO_REFRESH_INTERVAL_MS);
+    }
 
-        // ==========================================
-        // 3. LEAFLET MAP INITIALIZATION (OPENTOPOMAP + OSM SWITCHER)
-        // ==========================================
-        function initMap() {
-            // Define Tile Layers
-            const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-                maxZoom: 17,
-                attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
-            });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && masterData.length > 0 && !adminCreds) {
+        fetchLiveCloudData(true);
+      }
+    });
 
-            const openStreetMap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            });
-
-            // Initialize Map with OpenTopoMap as default layer
-            map = L.map('admin-map', {
-                zoomControl: true,
-                layers: [openTopoMap]
-            }).setView([adminLocation.lat, adminLocation.lng], 14);
-
-            // Layer Switcher Control (Top-Right)
-            const baseMaps = {
-                "OpenTopoMap": openTopoMap,
-                "OpenStreetMap": openStreetMap
-            };
-            L.control.layers(baseMaps, null, { position: 'topright' }).addTo(map);
-
-            // Custom Admin Icon
-            const adminIcon = L.divIcon({
-                className: 'custom-admin-icon',
-                html: `<div class="relative flex items-center justify-center w-5 h-5 bg-rose-600 border-2 border-white rounded-full shadow-lg marker-pulse-admin"></div>`,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-            });
-
-            // Place Admin Marker
-            adminMarker = L.marker([adminLocation.lat, adminLocation.lng], {
-                icon: adminIcon,
-                draggable: true
-            }).addTo(map);
-
-            adminMarker.bindPopup("<b>Admin Location (आपकी लोकेशन)</b><br>इसे ड्रैग करें या मैप पर क्लिक करें").openPopup();
-
-            // Allow dragging Admin marker
-            adminMarker.on('dragend', function(e) {
-                const pos = e.target.getLatLng();
-                updateAdminPosition(pos.lat, pos.lng);
-            });
-
-            // Allow clicking anywhere on the map to set Admin's location
-            map.on('click', function(e) {
-                updateAdminPosition(e.latlng.lat, e.latlng.lng);
-                showToast("Admin लोकेशन अपडेट की गई!", "info");
-            });
-
-            // Polyline for Client's traveled path
-            movementPolyline = L.polyline([], {
-                color: '#3b82f6',
-                weight: 4,
-                opacity: 0.85
-            }).addTo(map);
-
-            // Dashed line connecting Client directly to Admin
-            connectionLine = L.polyline([], {
-                color: '#f59e0b',
-                weight: 2,
-                dashArray: '6, 8',
-                opacity: 0.7
-            }).addTo(map);
-        }
-
-        function updateAdminPosition(lat, lng) {
-            adminLocation = { lat, lng };
-            if (adminMarker) {
-                adminMarker.setLatLng([lat, lng]);
-            }
-            if (currentClientPos) {
-                updateAdminMetrics(currentClientPos);
-            }
-            channel.postMessage({ type: 'ADMIN_POS', adminLocation });
-        }
-
-        // ==========================================
-        // 4. CLIENT LOCATION SHARING LOGIC
-        // ==========================================
-        window.startClientTracking = function() {
-            const clientName = document.getElementById('client-name').value.trim() || 'User 1';
-            isSharing = true;
-
-            document.getElementById('btn-accept-location').classList.add('hidden');
-            document.getElementById('btn-stop-location').classList.remove('hidden');
-            document.getElementById('client-badge').textContent = 'LIVE ON';
-            document.getElementById('client-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 animate-pulse';
-            document.getElementById('client-live-status').textContent = 'Streaming Live GPS...';
-            document.getElementById('client-live-status').className = 'text-xs font-semibold text-emerald-400';
-
-            showToast(`${clientName}: लोकेशन शेयरिंग शुरू हो गई है!`, "success");
-
-            if ("geolocation" in navigator) {
-                geoWatchId = navigator.geolocation.watchPosition(
-                    (position) => {
-                        if (isSimulating) return;
-                        const payload = {
-                            active: true,
-                            name: clientName,
-                            lat: position.coords.latitude,
-                            lng: position.coords.longitude,
-                            accuracy: Math.round(position.coords.accuracy),
-                            timestamp: Date.now()
-                        };
-                        broadcastClientLocation(payload);
-                    },
-                    (error) => {
-                        console.warn("Geolocation error or denied, using initial demo point:", error.message);
-                        if (!currentClientPos) {
-                            const fallbackPos = {
-                                active: true,
-                                name: clientName,
-                                lat: adminLocation.lat - 0.012,
-                                lng: adminLocation.lng - 0.012,
-                                accuracy: 15,
-                                timestamp: Date.now()
-                            };
-                            broadcastClientLocation(fallbackPos);
-                            showToast("GPS अनुमति नहीं मिली, डेमो लोकेशन का उपयोग हो रहा है।", "warning");
-                        }
-                    },
-                    {
-                        enableHighAccuracy: true,
-                        maximumAge: 0,
-                        timeout: 8000
-                    }
-                );
-            } else {
-                const fallbackPos = {
-                    active: true,
-                    name: clientName,
-                    lat: adminLocation.lat - 0.012,
-                    lng: adminLocation.lng - 0.012,
-                    accuracy: 10,
-                    timestamp: Date.now()
-                };
-                broadcastClientLocation(fallbackPos);
-            }
-        };
-
-        window.stopClientTracking = function() {
-            isSharing = false;
-            if (isSimulating) toggleSimulateMovement();
-            if (geoWatchId !== null) {
-                navigator.geolocation.clearWatch(geoWatchId);
-                geoWatchId = null;
-            }
-
-            document.getElementById('btn-accept-location').classList.remove('hidden');
-            document.getElementById('btn-stop-location').classList.add('hidden');
-            document.getElementById('client-badge').textContent = 'Offline';
-            document.getElementById('client-badge').className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700';
-            document.getElementById('client-live-status').textContent = 'Stopped';
-            document.getElementById('client-live-status').className = 'text-xs font-medium text-slate-500';
-
-            channel.postMessage({ type: 'CLIENT_STOPPED' });
-            handleClientStopped();
-            syncStopToCloud();
-            showToast("लोकेशन शेयरिंग बंद कर दी गई है।", "info");
-        };
-
-        // ==========================================
-        // 5. LIVE MOVEMENT SIMULATOR (CLIENT -> ADMIN)
-        // ==========================================
-        window.toggleSimulateMovement = function() {
-            const btnText = document.getElementById('sim-btn-text');
-            const btn = document.getElementById('btn-simulate-move');
-
-            if (!isSimulating) {
-                if (!isSharing) {
-                    startClientTracking();
-                }
-
-                isSimulating = true;
-                btnText.textContent = "Pause Simulation";
-                btn.classList.replace('bg-indigo-600', 'bg-amber-600');
-                btn.classList.replace('hover:bg-indigo-500', 'hover:bg-amber-500');
-
-                if (!currentClientPos) {
-                    currentClientPos = {
-                        lat: adminLocation.lat - 0.011,
-                        lng: adminLocation.lng - 0.011
-                    };
-                }
-
-                showToast("लाइव मूवमेंट शुरू: Client अब Admin की तरफ बढ़ रहा है!", "success");
-
-                simIntervalId = setInterval(() => {
-                    const clientName = document.getElementById('client-name').value.trim() || 'User 1';
-                    const dLat = adminLocation.lat - currentClientPos.lat;
-                    const dLng = adminLocation.lng - currentClientPos.lng;
-                    const dist = Math.sqrt(dLat * dLat + dLng * dLng);
-
-                    if (dist < 0.00015) {
-                        toggleSimulateMovement();
-                        showToast(`${clientName} Admin की लोकेशन पर पहुँच गया है!`, "success");
-                        return;
-                    }
-
-                    const stepRatio = 0.045;
-                    const jitterLat = (Math.random() - 0.5) * 0.00008;
-                    const jitterLng = (Math.random() - 0.5) * 0.00008;
-
-                    const nextLat = currentClientPos.lat + dLat * stepRatio + jitterLat;
-                    const nextLng = currentClientPos.lng + dLng * stepRatio + jitterLng;
-
-                    broadcastClientLocation({
-                        active: true,
-                        name: clientName,
-                        lat: nextLat,
-                        lng: nextLng,
-                        accuracy: 8,
-                        timestamp: Date.now()
-                    });
-                }, 900);
-            } else {
-                isSimulating = false;
-                clearInterval(simIntervalId);
-                simIntervalId = null;
-                btnText.textContent = "Simulate Move Toward Admin";
-                btn.classList.replace('bg-amber-600', 'bg-indigo-600');
-                btn.classList.replace('hover:bg-amber-500', 'hover:bg-indigo-500');
-            }
-        };
-
-        window.resetSimulationStart = function() {
-            const clientName = document.getElementById('client-name').value.trim() || 'User 1';
-            clientPathCoords = [];
-            previousDistance = null;
-            if (movementPolyline) movementPolyline.setLatLngs([]);
-
-            const resetPos = {
-                active: true,
-                name: clientName,
-                lat: adminLocation.lat - 0.012,
-                lng: adminLocation.lng + 0.010,
-                accuracy: 10,
-                timestamp: Date.now()
-            };
-            if (!isSharing) startClientTracking();
-            broadcastClientLocation(resetPos);
-            fitMapBounds();
-            showToast("Client को शुरुआती दूरी पर रीसेट किया गया।", "info");
-        };
-
-        // ==========================================
-        // 6. BROADCAST & RECEIVE LIVE UPDATES
-        // ==========================================
-        function broadcastClientLocation(data) {
-            currentClientPos = { lat: data.lat, lng: data.lng };
-
-            document.getElementById('client-lat').textContent = data.lat.toFixed(5);
-            document.getElementById('client-lng').textContent = data.lng.toFixed(5);
-            document.getElementById('client-acc').textContent = `±${data.accuracy} m`;
-
-            handleIncomingClientLocation(data);
-            channel.postMessage({ type: 'CLIENT_LOCATION', payload: data });
-            syncLocationToCloud(data);
-        }
-
-        async function syncLocationToCloud(data) {
-            if (!db || !currentUser) return;
-            try {
-                const trackerDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'live_tracking', 'active_client');
-                await setDoc(trackerDocRef, data);
-            } catch (e) {}
-        }
-
-        async function syncStopToCloud() {
-            if (!db || !currentUser) return;
-            try {
-                const trackerDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'live_tracking', 'active_client');
-                await setDoc(trackerDocRef, { active: false, timestamp: Date.now() });
-            } catch (e) {}
-        }
-
-        channel.onmessage = (event) => {
-            if (event.data.type === 'CLIENT_LOCATION') {
-                handleIncomingClientLocation(event.data.payload);
-            } else if (event.data.type === 'CLIENT_STOPPED') {
-                handleClientStopped();
-            } else if (event.data.type === 'ADMIN_POS') {
-                adminLocation = event.data.adminLocation;
-                if (adminMarker) adminMarker.setLatLng([adminLocation.lat, adminLocation.lng]);
-            }
-        };
-
-        // ==========================================
-        // 7. UPDATE ADMIN MAP ON CLIENT MOVEMENT
-        // ==========================================
-        function handleIncomingClientLocation(data) {
-            if (!map) return;
-            const { lat, lng, name } = data;
-            currentClientPos = { lat, lng };
-
-            if (!clientMarker) {
-                const clientIcon = L.divIcon({
-                    className: 'custom-client-icon',
-                    html: `<div class="relative flex items-center justify-center w-5 h-5 bg-blue-600 border-2 border-white rounded-full shadow-lg marker-pulse-client"></div>`,
-                    iconSize: [20, 20],
-                    iconAnchor: [10, 10]
-                });
-
-                clientMarker = L.marker([lat, lng], { icon: clientIcon }).addTo(map);
-                clientMarker.bindPopup(`<b>${name}</b><br>Live Client Location`).openPopup();
-
-                setTimeout(() => fitMapBounds(), 250);
-            } else {
-                clientMarker.setLatLng([lat, lng]);
-                clientMarker.setPopupContent(`<b>${name}</b><br>Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)}`);
-            }
-
-            clientPathCoords.push([lat, lng]);
-            if (clientPathCoords.length > 150) clientPathCoords.shift();
-            movementPolyline.setLatLngs(clientPathCoords);
-
-            connectionLine.setLatLngs([
-                [lat, lng],
-                [adminLocation.lat, adminLocation.lng]
-            ]);
-
-            updateAdminMetrics({ lat, lng, name });
-        }
-
-        function handleClientStopped() {
-            document.getElementById('admin-client-status').textContent = 'Offline';
-            document.getElementById('admin-client-status').className = 'text-xs sm:text-sm font-bold text-slate-500 mt-0.5';
-            document.getElementById('admin-movement-state').textContent = 'Disconnected';
-            document.getElementById('admin-movement-state').className = 'text-xs sm:text-sm font-bold text-slate-500 mt-0.5';
-        }
-
-        function updateAdminMetrics(clientPos) {
-            const distMeters = calculateDistanceMeters(
-                clientPos.lat, clientPos.lng,
-                adminLocation.lat, adminLocation.lng
-            );
-
-            const formattedDist = distMeters >= 1000
-                ? `${(distMeters / 1000).toFixed(2)} km`
-                : `${Math.round(distMeters)} meters`;
-
-            document.getElementById('admin-client-status').textContent = `${clientPos.name || 'User 1'} (LIVE)`;
-            document.getElementById('admin-client-status').className = 'text-xs sm:text-sm font-bold text-emerald-400 mt-0.5';
-            document.getElementById('admin-distance').textContent = formattedDist;
-
-            const movementEl = document.getElementById('admin-movement-state');
-            if (distMeters < 20) {
-                movementEl.textContent = "Arrived! (पहुँच गए)";
-                movementEl.className = "text-xs sm:text-sm font-bold text-emerald-400 mt-0.5";
-            } else if (previousDistance !== null) {
-                if (distMeters < previousDistance - 1) {
-                    movementEl.textContent = "Moving Toward Admin ↗";
-                    movementEl.className = "text-xs sm:text-sm font-bold text-blue-400 mt-0.5 animate-pulse";
-                } else if (distMeters > previousDistance + 1) {
-                    movementEl.textContent = "Moving Away ↘";
-                    movementEl.className = "text-xs sm:text-sm font-bold text-amber-400 mt-0.5";
-                } else {
-                    movementEl.textContent = "Stationary (स्थिर)";
-                    movementEl.className = "text-xs sm:text-sm font-bold text-slate-300 mt-0.5";
-                }
-            } else {
-                movementEl.textContent = "Connected (लाइव)";
-            }
-
-            previousDistance = distMeters;
-        }
-
-        function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
-            const R = 6371e3;
-            const φ1 = lat1 * Math.PI / 180;
-            const φ2 = lat2 * Math.PI / 180;
-            const Δφ = (lat2 - lat1) * Math.PI / 180;
-            const Δλ = (lon2 - lon1) * Math.PI / 180;
-
-            const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-                      Math.cos(φ1) * Math.cos(φ2) *
-                      Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c;
-        }
-
-        // ==========================================
-        // 8. ADMIN HELPER BUTTONS & VIEW SWITCHER
-        // ==========================================
-        window.useAdminRealGPS = function() {
-            if (!("geolocation" in navigator)) {
-                showToast("आपके ब्राउज़र में GPS उपलब्ध नहीं है।", "warning");
-                return;
-            }
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    updateAdminPosition(pos.coords.latitude, pos.coords.longitude);
-                    map.setView([pos.coords.latitude, pos.coords.longitude], 15);
-                    showToast("Admin की असली GPS लोकेशन सेट हो गई है!", "success");
-                },
-                () => {
-                    showToast("GPS लोकेशन नहीं मिल सकी। मैप पर क्लिक करके लोकेशन चुनें।", "warning");
-                }
-            );
-        };
-
-        window.fitMapBounds = function() {
-            if (!map) return;
-            if (clientMarker && adminMarker) {
-                const group = new L.featureGroup([adminMarker, clientMarker]);
-                map.fitBounds(group.getBounds().pad(0.25));
-            } else if (adminMarker) {
-                map.setView(adminMarker.getLatLng(), 14);
-            }
-        };
-
-        window.switchMode = function(mode) {
-            const clientPanel = document.getElementById('client-panel');
-            const adminPanel = document.getElementById('admin-panel');
-            const buttons = document.querySelectorAll('.mode-btn');
-
-            buttons.forEach(btn => {
-                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
-                btn.classList.add('text-slate-400');
-            });
-
-            const activeBtn = document.getElementById(`btn-mode-${mode}`);
-            activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
-            activeBtn.classList.remove('text-slate-400');
-
-            if (mode === 'split') {
-                clientPanel.classList.remove('hidden', 'lg:col-span-12');
-                clientPanel.classList.add('lg:col-span-5');
-                adminPanel.classList.remove('hidden', 'lg:col-span-12');
-                adminPanel.classList.add('lg:col-span-7');
-            } else if (mode === 'client') {
-                clientPanel.classList.remove('hidden', 'lg:col-span-5');
-                clientPanel.classList.add('lg:col-span-12', 'max-w-xl', 'mx-auto', 'w-full');
-                adminPanel.classList.add('hidden');
-            } else if (mode === 'admin') {
-                adminPanel.classList.remove('hidden', 'lg:col-span-7');
-                adminPanel.classList.add('lg:col-span-12');
-                clientPanel.classList.add('hidden');
-                clientPanel.classList.remove('max-w-xl', 'mx-auto', 'w-full');
-            }
-
-            setTimeout(() => {
-                if (map) {
-                    map.invalidateSize();
-                    fitMapBounds();
-                }
-            }, 200);
-        };
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-                info: 'bg-slate-900/95 border-blue-500/50 text-slate-200'
-            };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(10px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            initMap();
-            initCloudSync();
+    function formatISTDisplayTime(rawTime) {
+      if (!rawTime) return "Now";
+      const dateObj = new Date(rawTime);
+      if (!isNaN(dateObj.getTime())) {
+        return dateObj.toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
         });
-    </script>
+      }
+      return rawTime;
+    }
+
+    function escapeHtmlText(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeHtmlAttr(str) {
+      return escapeHtmlText(str);
+    }
+
+    function getRowName(row) {
+      return String(row["Name"] || row["Nam"] || "").trim();
+    }
+
+    function getRowMobile(row) {
+      return String(row["Mobile Number"] || "").trim();
+    }
+
+// किसी रिकॉर्ड के मोबाइल स्टेटस को जाँचने का हेल्पर फ़ंक्शन
+    function matchesMobileStatus(row, mobileVal) {
+      if (mobileVal === "ALL") return true;
+      const mobile = getRowMobile(row);
+      const hasMobile = mobile && mobile !== "-" && mobile.toLowerCase() !== "n/a";
+      return mobileVal === "AVAILABLE" ? hasMobile : !hasMobile;
+    }
+
+    // सर्च बॉक्स (PNO, Name, Mobile) की जाँच
+    function matchesSearchQuery(row, query) {
+      if (!query) return true;
+      const pno = String(row["PNO"] || "").toLowerCase();
+      const name = getRowName(row).toLowerCase();
+      const mobile = getRowMobile(row).toLowerCase();
+      return pno.includes(query) || name.includes(query) || mobile.includes(query);
+    }
+
+    // एक-दूसरे के डेटा के अनुसार सभी ड्रॉपडाउन अपडेट करने वाला मुख्य फ़ंक्शन
+    function updateDependentDropdowns() {
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const rankSelect = document.getElementById("rankFilter");
+      const zoneSelect = document.getElementById("zoneFilter");
+      const unitSelect = document.getElementById("unitFilter");
+      const mobileSelect = document.getElementById("mobileFilter");
+
+      let rankVal = rankSelect ? rankSelect.value : "ALL";
+      let zoneVal = zoneSelect ? zoneSelect.value : "ALL";
+      let unitVal = unitSelect ? unitSelect.value : "ALL";
+      const mobileVal = mobileSelect ? mobileSelect.value : "ALL";
+
+      // 1. RANK विकल्प निकालें (अन्य सभी फ़िल्टर लागू रखते हुए)
+      const rowsForRank = masterData.filter(row => {
+        const z = String(row["Posting District"] || "").trim();
+        const u = String(row["Posting Unit"] || "").trim();
+        return matchesSearchQuery(row, query) &&
+               matchesMobileStatus(row, mobileVal) &&
+               (zoneVal === "ALL" || z === zoneVal) &&
+               (unitVal === "ALL" || u === unitVal);
+      });
+      const availableRanks = [...new Set(rowsForRank.map(r => String(r["Rank"] || "").trim()).filter(Boolean))].sort();
+      if (rankVal !== "ALL" && !availableRanks.includes(rankVal)) rankVal = "ALL";
+
+      // 2. DISTRICT विकल्प निकालें (अन्य सभी फ़िल्टर लागू रखते हुए)
+      const rowsForZone = masterData.filter(row => {
+        const rk = String(row["Rank"] || "").trim();
+        const u = String(row["Posting Unit"] || "").trim();
+        return matchesSearchQuery(row, query) &&
+               matchesMobileStatus(row, mobileVal) &&
+               (rankVal === "ALL" || rk === rankVal) &&
+               (unitVal === "ALL" || u === unitVal);
+      });
+      const availableZones = [...new Set(rowsForZone.map(r => String(r["Posting District"] || "").trim()).filter(Boolean))].sort();
+      if (zoneVal !== "ALL" && !availableZones.includes(zoneVal)) zoneVal = "ALL";
+
+      // 3. UNIT विकल्प निकालें (अन्य सभी फ़िल्टर लागू रखते हुए)
+      const rowsForUnit = masterData.filter(row => {
+        const rk = String(row["Rank"] || "").trim();
+        const z = String(row["Posting District"] || "").trim();
+        return matchesSearchQuery(row, query) &&
+               matchesMobileStatus(row, mobileVal) &&
+               (rankVal === "ALL" || rk === rankVal) &&
+               (zoneVal === "ALL" || z === zoneVal);
+      });
+      const availableUnits = [...new Set(rowsForUnit.map(r => String(r["Posting Unit"] || "").trim()).filter(Boolean))].sort();
+      if (unitVal !== "ALL" && !availableUnits.includes(unitVal)) unitVal = "ALL";
+
+      // ड्रॉपडाउन HTML अपडेट करें और चयनित मान सुरक्षित रखें
+      if (rankSelect) {
+        rankSelect.innerHTML = `<option value="ALL">ALL RANKS</option>` +
+          availableRanks.map(rk => `<option value="${escapeHtmlAttr(rk)}">${escapeHtmlText(rk)}</option>`).join("");
+        rankSelect.value = rankVal;
+      }
+
+      if (zoneSelect) {
+        zoneSelect.innerHTML = `<option value="ALL">ALL DISTRICTS</option>` +
+          availableZones.map(zn => `<option value="${escapeHtmlAttr(zn)}">${escapeHtmlText(zn)}</option>`).join("");
+        zoneSelect.value = zoneVal;
+      }
+
+      if (unitSelect) {
+        unitSelect.innerHTML = `<option value="ALL">ALL UNITS</option>` +
+          availableUnits.map(u => `<option value="${escapeHtmlAttr(u)}">${escapeHtmlText(u)}</option>`).join("");
+        unitSelect.value = unitVal;
+      }
+    }
+
+
+  function populateFilterOptions() {
+      updateDependentDropdowns();
+    }
+
+    function applyFilters() {
+      // पहले अन्य फ़िल्टर के अनुसार सभी ड्रॉपडाउन की सूची अपडेट करें
+      updateDependentDropdowns();
+
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const rankVal = document.getElementById("rankFilter")?.value || "ALL";
+      const zoneVal = document.getElementById("zoneFilter")?.value || "ALL";
+      const unitVal = document.getElementById("unitFilter")?.value || "ALL";
+      const mobileVal = document.getElementById("mobileFilter")?.value || "ALL";
+
+      filteredData = masterData.filter(row => {
+        const rank = String(row["Rank"] || "").trim();
+        const zone = String(row["Posting District"] || "").trim();
+        const unit = String(row["Posting Unit"] || "").trim();
+
+        if (!matchesSearchQuery(row, query)) return false;
+        if (rankVal !== "ALL" && rank !== rankVal) return false;
+        if (zoneVal !== "ALL" && zone !== zoneVal) return false;
+        if (unitVal !== "ALL" && unit !== unitVal) return false;
+        if (!matchesMobileStatus(row, mobileVal)) return false;
+
+        return true;
+      });
+
+      currentPage = 1;
+      renderTable();
+    }
+
+    function resetFilters() {
+      const searchEl = document.getElementById("searchInput");
+      const rankEl = document.getElementById("rankFilter");
+      const zoneEl = document.getElementById("zoneFilter");
+      const unitEl = document.getElementById("unitFilter");
+      const mobileEl = document.getElementById("mobileFilter");
+
+      if (searchEl) searchEl.value = "";
+      if (rankEl) rankEl.value = "ALL";
+      if (zoneEl) zoneEl.value = "ALL";
+      if (unitEl) unitEl.value = "ALL";
+      if (mobileEl) mobileEl.value = "ALL";
+
+      updateDependentDropdowns();
+      filteredData = [...masterData];
+      currentPage = 1;
+      renderTable();
+    }
+    async function fetchLiveCloudData(isAuto = false) {
+      if (isFetchingCloud) return;
+      isFetchingCloud = true;
+
+      const badge = document.getElementById("syncStatusBadge");
+
+      if (!isAuto || masterData.length === 0) {
+        badge.className = "text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        badge.textContent = "⏳ Syncing from Cloud...";
+      }
+
+      try {
+        const fetchUrl = isAuto ? `${SCRIPT_URL}?_t=${Date.now()}` : SCRIPT_URL;
+        const res = await fetch(fetchUrl, { redirect: "follow" });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          const incomingUpdated = String(data.lastUpdated || "");
+          const formattedTime = formatISTDisplayTime(data.lastUpdated);
+
+          if (isAuto && masterData.length > 0 && incomingUpdated === lastKnownUpdatedRaw) {
+            badge.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+            badge.textContent = `● Last Updated: ${formattedTime}`;
+            return;
+          }
+
+          masterData = data.records || [];
+          lastKnownUpdatedRaw = incomingUpdated;
+
+          badge.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+          badge.textContent = `● Last Updated: ${formattedTime}`;
+
+          populateFilterOptions();
+          applyFilters();
+        } else {
+          throw new Error(data.message || "Failed to load data");
+        }
+      } catch (err) {
+        if (!isAuto || masterData.length === 0) {
+          badge.className = "text-xs px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
+          badge.textContent = `⚠️ ${err.message}`;
+        } else {
+          console.warn("Background auto-refresh skipped due to network issue:", err);
+        }
+      } finally {
+        isFetchingCloud = false;
+      }
+    }
+
+    function toggleSortPostingUnit() {
+      filteredData.sort((a, b) => {
+        const unitA = String(a["Posting Unit"] || "").trim().toLowerCase();
+        const unitB = String(b["Posting Unit"] || "").trim().toLowerCase();
+
+        if (unitA < unitB) return isUnitAscending ? -1 : 1;
+        if (unitA > unitB) return isUnitAscending ? 1 : -1;
+        return 0;
+      });
+
+      const indicator = document.getElementById("sortIndicator");
+      if (indicator) {
+        indicator.textContent = isUnitAscending ? "▲ (A-Z)" : "▼ (Z-A)";
+      }
+
+      isUnitAscending = !isUnitAscending;
+      currentPage = 1;
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("dataTableBody");
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / rowsPerPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * rowsPerPage;
+      const pageRows = filteredData.slice(start, start + rowsPerPage);
+
+      document.getElementById("tableCountInfo").textContent = `Showing ${filteredData.length ? start + 1 : 0}–${Math.min(start + rowsPerPage, filteredData.length)} of ${filteredData.length.toLocaleString()} records`;
+      document.getElementById("pageIndicator").textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+
+      if (pageRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">कोई डेटा उपलब्ध नहीं है।</td></tr>`;
+        return;
+      }
+
+      const isEditingAllowed = adminCreds !== null;
+
+      tbody.innerHTML = pageRows.map((r, index) => {
+        const srNo = start + index + 1;
+        const nameVal = getRowName(r);
+        const mobileVal = getRowMobile(r);
+
+        let postingUnitCell = `<span class="text-slate-300">${escapeHtmlText(r["Posting Unit"] || "N/A")}</span>`;
+        if (isEditingAllowed) {
+          postingUnitCell = `
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="unit-input-${escapeHtmlAttr(r["PNO"])}" value="${escapeHtmlAttr(r["Posting Unit"] || "")}"
+                class="w-32 px-2 py-1 bg-slate-900 border border-cyan-500/50 rounded text-white text-xs focus:outline-none focus:border-cyan-400" />
+              <button onclick="saveSingleUnit('${escapeHtmlAttr(r["PNO"])}')" title="Google Sheet में सेव करें"
+                class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs transition shadow font-bold">
+                ✔️
+              </button>
+            </div>
+          `;
+        }
+
+        const mobileCell = mobileVal
+          ? `<a href="tel:${escapeHtmlAttr(mobileVal)}" class="font-mono text-emerald-300 hover:underline">${escapeHtmlText(mobileVal)}</a>`
+          : `<span class="text-slate-500 italic">-</span>`;
+
+        return `
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="py-2.5 px-4 font-mono text-cyan-400 font-bold">${srNo}</td>
+            <td class="py-2.5 px-4 font-mono text-cyan-300">${escapeHtmlText(r["PNO"] || "")}</td>
+            <td class="py-2.5 px-4 font-medium text-white">${escapeHtmlText(nameVal)}</td>
+            <td class="py-2.5 px-4 text-slate-300">${escapeHtmlText(r["Rank"] || "")}</td>
+            <td class="py-2.5 px-4 text-slate-400">${escapeHtmlText(r["Posting District"] || "")}</td>
+            <td class="py-2.5 px-4">${postingUnitCell}</td>
+            <td class="py-2.5 px-4 font-mono">${mobileCell}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function saveSingleUnit(pno) {
+      const inputEl = document.getElementById(`unit-input-${pno}`);
+      if (!inputEl || !adminCreds) return;
+
+      const newUnitValue = inputEl.value.trim();
+      inputEl.disabled = true;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          body: JSON.stringify({
+            action: "updateSingleUnit",
+            username: adminCreds.username,
+            password: adminCreds.password,
+            pno: String(pno),
+            newUnit: newUnitValue
+          })
+        });
+
+        const result = await res.json();
+        if (result.status === "success") {
+          alert(`✅ PNO ${pno} की Posting Unit सफलतापूर्वक क्लाउड पर अपडेट हो गई!`);
+          const found = masterData.find(item => String(item["PNO"]) === String(pno));
+          if (found) {
+            found["Posting Unit"] = newUnitValue;
+          }
+          populateFilterOptions();
+          applyFilters();
+        } else {
+          alert(`❌ त्रुटि: ${result.message}`);
+          inputEl.disabled = false;
+        }
+      } catch (err) {
+        console.error(err);
+        alert("❌ सर्वर से संपर्क नहीं हो सका।");
+        inputEl.disabled = false;
+      }
+    }
+
+    function downloadFilteredPDF() {
+      if (!filteredData.length) {
+        alert("PDF में डाउनलोड करने के लिए कोई डेटा उपलब्ध नहीं है।");
+        return;
+      }
+
+      const tbody = document.getElementById("dataTableBody");
+      tbody.innerHTML = filteredData.map((r, index) => `
+        <tr style="border-bottom: 1px solid #cbd5e1; color: #000000 !important; background-color: #ffffff !important;">
+          <td style="padding: 6px 8px; font-weight: bold;">${index + 1}</td>
+          <td style="padding: 6px 8px; font-family: monospace;">${escapeHtmlText(r["PNO"] || "")}</td>
+          <td style="padding: 6px 8px; font-weight: 500;">${escapeHtmlText(getRowName(r))}</td>
+          <td style="padding: 6px 8px;">${escapeHtmlText(r["Rank"] || "")}</td>
+          <td style="padding: 6px 8px;">${escapeHtmlText(r["Posting District"] || "")}</td>
+          <td style="padding: 6px 8px;">${escapeHtmlText(r["Posting Unit"] || "N/A")}</td>
+          <td style="padding: 6px 8px; font-family: monospace;">${escapeHtmlText(getRowMobile(r) || "-")}</td>
+        </tr>
+      `).join("");
+
+      window.print();
+
+      setTimeout(() => {
+        renderTable();
+      }, 1000);
+    }
+
+    function changePage(delta) {
+      currentPage += delta;
+      renderTable();
+    }
+
+    function openAdminModal() {
+      if (adminCreds) {
+        document.getElementById("adminPanelBar").classList.toggle("hidden");
+        return;
+      }
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    async function verifyAdminLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("adminUser").value.trim();
+      const password = document.getElementById("adminPass").value.trim();
+      const btn = document.getElementById("loginSubmitBtn");
+      const errEl = document.getElementById("loginError");
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      errEl.classList.add("hidden");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          body: JSON.stringify({ action: "login", username, password })
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          adminCreds = { username, password };
+          closeAdminModal();
+          document.getElementById("adminPanelBar").classList.remove("hidden");
+          const toggleBtn = document.getElementById("adminToggleBtn");
+          if (toggleBtn) {
+            toggleBtn.textContent = "⚙️ Admin Controls";
+            toggleBtn.classList.replace("bg-cyan-600", "bg-amber-600");
+          }
+          renderTable();
+        } else {
+          errEl.textContent = `❌ ${data.message || "गलत Username या Password!"}`;
+          errEl.classList.remove("hidden");
+        }
+      } catch (err) {
+        errEl.textContent = "❌ सर्वर से संपर्क नहीं हो सका। SCRIPT_URL जाँचें।";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Login";
+      }
+    }
+
+    function logoutAdmin() {
+      adminCreds = null;
+      document.getElementById("adminPanelBar").classList.add("hidden");
+      const toggleBtn = document.getElementById("adminToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = "🔐 Admin Panel";
+        toggleBtn.classList.replace("bg-amber-600", "bg-cyan-600");
+      }
+      renderTable();
+    }
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Service Worker Registered'))
+          .catch((err) => console.log('SW Error:', err));
+      });
+    }
+  </script>
+
+  <script>
+    let deferredPrompt;
+    const installBtn = document.getElementById('pwaInstallBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) {
+        installBtn.style.display = 'inline-flex';
+      }
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(`User install choice: ${outcome}`);
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      console.log('iGOT Dashboard PWA successfully installed!');
+      deferredPrompt = null;
+      if (installBtn) {
+        installBtn.style.display = 'none';
+      }
+    });
+
+    function triggerToolDownloadFeedback(btn) {
+      const label = btn ? btn.querySelector(".tool-btn-label") : null;
+      if (!label || btn.classList.contains("downloading")) return;
+
+      const originalText = label.textContent;
+      btn.classList.add("downloading");
+      label.textContent = "Opening...";
+
+      setTimeout(() => {
+        btn.classList.remove("downloading");
+        label.textContent = originalText;
+      }, 2000);
+    }
+
+    let pdfLoaderTimer = null;
+
+    function openPdfPreviewModal(btnElement) {
+      const rawUrl = btnElement ? btnElement.getAttribute("data-pdf-url") : "";
+      const docTitle = (btnElement && btnElement.getAttribute("data-doc-title")) || "Document Preview";
+
+      if (!rawUrl || !rawUrl.trim()) {
+        alert("PDF फाइल का लिंक सेट नहीं है!");
+        return;
+      }
+
+      const pdfUrl = rawUrl.trim();
+      const modal = document.getElementById("pdfPreviewModal");
+      const frameEl = document.getElementById("pdfPreviewFrame");
+      const loader = document.getElementById("pdfLoader");
+      const titleEl = document.getElementById("pdfModalTitle");
+      const newTabLink = document.getElementById("pdfOpenNewTabLink");
+
+      if (!modal || !frameEl) return;
+
+      if (titleEl) titleEl.textContent = docTitle;
+      if (newTabLink) newTabLink.href = pdfUrl;
+      if (loader) loader.style.display = "flex";
+
+      clearTimeout(pdfLoaderTimer);
+
+      const targetSrc = pdfUrl.includes("#") ? pdfUrl : `${pdfUrl}#toolbar=1&navpanes=0`;
+      frameEl.src = "about:blank";
+
+      requestAnimationFrame(() => {
+        frameEl.src = targetSrc;
+      });
+
+      frameEl.onload = function () {
+        clearTimeout(pdfLoaderTimer);
+        if (loader) loader.style.display = "none";
+      };
+
+      pdfLoaderTimer = setTimeout(function () {
+        if (loader) loader.style.display = "none";
+      }, 1500);
+
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePdfPreviewModal() {
+      const modal = document.getElementById("pdfPreviewModal");
+      const frameEl = document.getElementById("pdfPreviewFrame");
+
+      clearTimeout(pdfLoaderTimer);
+      if (modal) {
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+      }
+      if (frameEl) {
+        frameEl.src = "about:blank";
+      }
+      document.body.style.overflow = "";
+    }
+  </script>
 </body>
 </html>
