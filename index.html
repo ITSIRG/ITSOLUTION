@@ -18,7 +18,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
-    //* 1. Independent Video Player Box */
+/* 1. Independent Video Player Box */
+.yt-detached-player,
+.yt-detached-player * {
+  box-sizing: border-box;
+}
+
 .yt-detached-player {
   position: relative;
   width: 100%;
@@ -29,10 +34,12 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
-.yt-detached-player #ytMainPlayer {
-  width: 100%;
-  height: 100%;
+.yt-detached-player #ytMainPlayer,
+.yt-detached-player #ytMainPlayer iframe {
+  width: 100% !important;
+  height: 100% !important;
   border: 0;
+  display: block;
 }
 
 .yt-mini-sound-btn {
@@ -65,6 +72,11 @@
 }
 
 /* 2. Independent Playlist Box */
+.yt-detached-playlist,
+.yt-detached-playlist * {
+  box-sizing: border-box;
+}
+
 .yt-detached-playlist {
   width: 100%;
   background: rgba(15, 23, 42, 0.92);
@@ -867,12 +879,11 @@
         </div>
       </div>
     </div>
-    
-    <!-- Video Section -->
+<!-- Video Section -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch no-print">
   <!-- Video Player -->
   <div class="glass-card rounded-xl p-5 min-w-0 h-full flex flex-col">
-        <div class="yt-detached-player my-auto">
+    <div class="yt-detached-player my-auto">
       <div id="ytMainPlayer"></div>
       <button id="ytDetachedSoundBtn" class="yt-mini-sound-btn" onclick="toggleDetachedSound()" title="Mute / Unmute">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
