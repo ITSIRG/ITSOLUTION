@@ -1750,50 +1750,99 @@
       document.body.style.overflow = "";
     }
   </script>
-  <script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-  let ytPlayerInstance;
-  const ytSoundBtn = document.getElementById("ytSoundBtn");
+  const detachedSongs = [
+    {
+      id: "zsOYnYMi3B8",
+      title: "UP POLICE ANTHUM",
+      artist: "UP POLICE"
+    },
+    {
+      id: "2e4QcK9ap2s",
+      title: "iGOT Karmyogi",
+      artist: "iGOT Portal"
+    }
+  ];
 
-  const ytMutedSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
-  const ytUnmutedSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+  let detachedPlayer;
+  let activeTrackIndex = 0;
+
+  const listContainer = document.getElementById("ytDetachedList");
+  const countLabel = document.getElementById("ytPlCount");
+  const soundToggleBtn = document.getElementById("ytDetachedSoundBtn");
+
+  const iconMuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+  const iconUnmuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+
+  function renderDetachedPlaylist() {
+    countLabel.textContent = `${detachedSongs.length} Tracks`;
+    listContainer.innerHTML = detachedSongs.map((song, i) => {
+      const isPlaying = i === activeTrackIndex;
+      return `
+        <div class="yt-pl-card ${isPlaying ? 'active' : ''}" onclick="selectDetachedSong(${i})">
+          <img class="yt-pl-thumb" src="https://img.youtube.com/vi/${song.id}/default.jpg" alt="${song.title}" loading="lazy" />
+          <div class="yt-pl-meta">
+            <div class="yt-pl-title">${i + 1}. ${song.title}</div>
+            <div class="yt-pl-sub">${song.artist}</div>
+          </div>
+          <span class="yt-pl-badge">${isPlaying ? '▶ Playing' : 'Play'}</span>
+        </div>
+      `;
+    }).join("");
+  }
 
   function onYouTubeIframeAPIReady() {
-    ytPlayerInstance = new YT.Player("ytPlayer", {
-      videoId: "zsOYnYMi3B8",
+    detachedPlayer = new YT.Player("ytMainPlayer", {
+      videoId: detachedSongs[0].id,
       playerVars: {
         autoplay: 1,
         mute: 1,
         playsinline: 1,
-        rel: 0,
-        loop: 1,
-        playlist: "zsOYnYMi3B8"
+        rel: 0
       },
       events: {
         onReady: (e) => {
           e.target.mute();
           e.target.playVideo();
+        },
+        onStateChange: (e) => {
+          if (e.data === 0) {
+            const next = (activeTrackIndex + 1) % detachedSongs.length;
+            selectDetachedSong(next, true);
+          }
         }
       }
     });
   }
 
-  function toggleYtSound() {
-    if (!ytPlayerInstance || typeof ytPlayerInstance.isMuted !== "function") return;
-    if (ytPlayerInstance.isMuted()) {
-      ytPlayerInstance.unMute();
-      ytPlayerInstance.setVolume(100);
-      ytSoundBtn.innerHTML = ytUnmutedSvg;
-      ytSoundBtn.title = "Mute";
-      ytSoundBtn.classList.remove("yt-pulse-ring");
-    } else {
-      ytPlayerInstance.mute();
-      ytSoundBtn.innerHTML = ytMutedSvg;
-      ytSoundBtn.title = "Unmute";
-      ytSoundBtn.classList.add("yt-pulse-ring");
+  function selectDetachedSong(index, autoAdvance = false) {
+    activeTrackIndex = index;
+    renderDetachedPlaylist();
+
+    if (detachedPlayer && typeof detachedPlayer.loadVideoById === "function") {
+      detachedPlayer.loadVideoById(detachedSongs[index].id);
+      if (!autoAdvance && detachedPlayer.isMuted()) {
+        detachedPlayer.unMute();
+        detachedPlayer.setVolume(100);
+        soundToggleBtn.innerHTML = iconUnmuted;
+      }
     }
   }
-    </script>
-  
+
+  function toggleDetachedSound() {
+    if (!detachedPlayer || typeof detachedPlayer.isMuted !== "function") return;
+    if (detachedPlayer.isMuted()) {
+      detachedPlayer.unMute();
+      detachedPlayer.setVolume(100);
+      soundToggleBtn.innerHTML = iconUnmuted;
+    } else {
+      detachedPlayer.mute();
+      soundToggleBtn.innerHTML = iconMuted;
+    }
+  }
+
+  renderDetachedPlaylist();
+</script>
 </body>
 </html>
