@@ -706,18 +706,30 @@
 <!-- Video Section -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch no-print">
   <!-- Video Player -->
-  <div class="glass-card rounded-xl p-5 min-w-0 h-full flex flex-col">
-    <div class="yt-detached-player my-auto">
-      <div id="ytMainPlayer"></div>
-      <button id="ytDetachedSoundBtn" class="yt-mini-sound-btn" onclick="toggleDetachedSound()" title="Mute / Unmute">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-      </button>
-    </div>
+<div class="yt-detached-player my-auto">
+  <div id="mediaStage" class="w-full h-full">
+    <div id="ytMainPlayer"></div>
+    <iframe
+      id="portalFrame"
+      class="hidden"
+      allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+      allowfullscreen
+    ></iframe>
+    <video
+      id="mp4Player"
+      class="hidden"
+      controls
+      playsinline
+    ></video>
   </div>
+  <button id="ytDetachedSoundBtn" class="yt-mini-sound-btn" onclick="toggleDetachedSound()" title="Mute / Unmute">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+</div>
 
   <!-- Playlist Section -->
   <div class="glass-card rounded-xl p-6 min-w-0 h-full flex flex-col">
@@ -1760,106 +1772,203 @@
       document.body.style.overflow = "";
     }
   </script>
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-  const detachedSongs = [
-    {
-      id: "zsOYnYMi3B8",
-      title: "UP POLICE ANTHUM",
-      artist: "UP POLICE"
-    },
-    {
-      id: "2e4QcK9ap2s",
-      title: "iGOT Karmyogi",
-      artist: "iGOT Portal"
-    },
-    {
-  type: "mp4",
-  src: "https://ts.uppolice.gov.in/CCTNS-Training/video/gdregistrion.mp4",
-  thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
-  title: "GD Registration Training",
-  artist: "UP Police CCTNS Training"
-  }
-  ];
+<!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
 
-  let detachedPlayer;
-  let activeTrackIndex = 0;
-
-  const listContainer = document.getElementById("ytDetachedList");
-  const countLabel = document.getElementById("ytPlCount");
-  const soundToggleBtn = document.getElementById("ytDetachedSoundBtn");
-
-  const iconMuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
-  const iconUnmuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
-
-  function renderDetachedPlaylist() {
-    countLabel.textContent = `${detachedSongs.length} Tracks`;
-    listContainer.innerHTML = detachedSongs.map((song, i) => {
-      const isPlaying = i === activeTrackIndex;
-      return `
-        <div class="yt-pl-card ${isPlaying ? 'active' : ''}" onclick="selectDetachedSong(${i})">
-          <img class="yt-pl-thumb" src="https://img.youtube.com/vi/${song.id}/default.jpg" alt="${song.title}" loading="lazy" />
-          <div class="yt-pl-meta">
-            <div class="yt-pl-title">${i + 1}. ${song.title}</div>
-            <div class="yt-pl-sub">${song.artist}</div>
-          </div>
-          <span class="yt-pl-badge">${isPlaying ? '▶ Playing' : 'Play'}</span>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function onYouTubeIframeAPIReady() {
-    detachedPlayer = new YT.Player("ytMainPlayer", {
-      videoId: detachedSongs[0].id,
-      playerVars: {
-        autoplay: 1,
-        mute: 1,
-        playsinline: 1,
-        rel: 0
+  <!-- Multi-Source Video & Playlist Controller -->
+  <script>
+    const detachedSongs = [
+      {
+        type: "youtube",
+        id: "zsOYnYMi3B8",
+        thumb: "https://img.youtube.com/vi/zsOYnYMi3B8/default.jpg",
+        title: "UP POLICE ANTHUM",
+        artist: "UP POLICE"
       },
-      events: {
-        onReady: (e) => {
-          e.target.mute();
-          e.target.playVideo();
-        },
-        onStateChange: (e) => {
-          if (e.data === 0) {
-            const next = (activeTrackIndex + 1) % detachedSongs.length;
-            selectDetachedSong(next, true);
+      {
+        type: "youtube",
+        id: "2e4QcK9ap2s",
+        thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
+        title: "iGOT Karmyogi",
+        artist: "iGOT Portal"
+      },
+      {
+        type: "mp4",
+        src: "https://ts.uppolice.gov.in/CCTNS-Training/video/gdregistrion.mp4",
+        thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
+        title: "GD Registration Training",
+        artist: "UP Police CCTNS Training"
+      }
+    ];
+
+    let ytApiReady = false;
+    let ytPlayerReady = false;
+    let detachedPlayer = null;
+    let activeTrackIndex = 0;
+
+    const portalFrame = document.getElementById("portalFrame");
+    const mp4Player = document.getElementById("mp4Player");
+    const listContainer = document.getElementById("ytDetachedList");
+    const countLabel = document.getElementById("ytPlCount");
+    const soundToggleBtn = document.getElementById("ytDetachedSoundBtn");
+
+    const iconMuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+    const iconUnmuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+
+    function renderDetachedPlaylist() {
+      countLabel.textContent = `${detachedSongs.length} Tracks`;
+      listContainer.innerHTML = detachedSongs.map((item, i) => {
+        const isPlaying = i === activeTrackIndex;
+        const thumbSrc = item.thumb || (item.type === "youtube" ? `https://img.youtube.com/vi/${item.id}/default.jpg` : "");
+        return `
+          <div class="yt-pl-card ${isPlaying ? 'active' : ''}" onclick="selectDetachedSong(${i})">
+            <img class="yt-pl-thumb" src="${thumbSrc}" alt="${item.title}" loading="lazy" />
+            <div class="yt-pl-meta">
+              <div class="yt-pl-title">${i + 1}. ${item.title}</div>
+              <div class="yt-pl-sub">${item.artist}</div>
+            </div>
+            <span class="yt-pl-badge">${isPlaying ? '▶ Playing' : 'Play'}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function hideNonYouTubeMedia() {
+      portalFrame.classList.add("hidden");
+      portalFrame.style.display = "none";
+      portalFrame.removeAttribute("src");
+      mp4Player.classList.add("hidden");
+      mp4Player.style.display = "none";
+      mp4Player.pause();
+      mp4Player.removeAttribute("src");
+      mp4Player.load();
+    }
+
+    function pauseYouTubeIfPlaying() {
+      if (detachedPlayer && ytPlayerReady && typeof detachedPlayer.pauseVideo === "function") {
+        try {
+          detachedPlayer.pauseVideo();
+        } catch (_) {}
+      }
+    }
+
+    function loadMediaItem(item, unmuteOnSelect = false) {
+      if (!item) return;
+
+      if (item.type === "youtube") {
+        hideNonYouTubeMedia();
+        document.getElementById("ytMainPlayer")?.classList.remove("hidden");
+        const ytIframe = document.querySelector("#mediaStage iframe:not(#portalFrame)");
+        if (ytIframe) ytIframe.style.display = "block";
+
+        if (ytApiReady && detachedPlayer && ytPlayerReady && typeof detachedPlayer.loadVideoById === "function") {
+          detachedPlayer.loadVideoById(item.id);
+          if (unmuteOnSelect) {
+            detachedPlayer.unMute();
+            detachedPlayer.setVolume(100);
+            soundToggleBtn.innerHTML = iconUnmuted;
+          } else {
+            detachedPlayer.mute();
+            soundToggleBtn.innerHTML = iconMuted;
           }
         }
+        return;
       }
-    });
-  }
 
-  function selectDetachedSong(index, autoAdvance = false) {
-    activeTrackIndex = index;
+      pauseYouTubeIfPlaying();
+      const ytIframe = document.querySelector("#mediaStage iframe:not(#portalFrame)");
+      if (ytIframe) ytIframe.style.display = "none";
+
+      if (item.type === "mp4") {
+        portalFrame.classList.add("hidden");
+        portalFrame.style.display = "none";
+        portalFrame.removeAttribute("src");
+
+        mp4Player.classList.remove("hidden");
+        mp4Player.style.display = "block";
+        mp4Player.src = item.src;
+        mp4Player.muted = !unmuteOnSelect;
+        mp4Player.onended = () => {
+          const next = (activeTrackIndex + 1) % detachedSongs.length;
+          selectDetachedSong(next, true);
+        };
+        mp4Player.onerror = () => {
+          console.error("MP4 Load Error:", item.src, mp4Player.error);
+        };
+        soundToggleBtn.innerHTML = mp4Player.muted ? iconMuted : iconUnmuted;
+        mp4Player.play().catch(err => console.warn("MP4 play warning:", err));
+        return;
+      }
+
+      mp4Player.classList.add("hidden");
+      mp4Player.style.display = "none";
+      mp4Player.pause();
+      mp4Player.removeAttribute("src");
+
+      portalFrame.classList.remove("hidden");
+      portalFrame.style.display = "block";
+      portalFrame.src = item.src;
+    }
+
+    function onYouTubeIframeAPIReady() {
+      ytApiReady = true;
+      const firstYtItem = detachedSongs.find(s => s.type === "youtube") || detachedSongs[0];
+
+      detachedPlayer = new YT.Player("ytMainPlayer", {
+        videoId: firstYtItem.id,
+        playerVars: {
+          autoplay: detachedSongs[activeTrackIndex]?.type === "youtube" ? 1 : 0,
+          mute: 1,
+          playsinline: 1,
+          rel: 0
+        },
+        events: {
+          onReady: (e) => {
+            ytPlayerReady = true;
+            e.target.mute();
+            soundToggleBtn.innerHTML = iconMuted;
+            if (detachedSongs[activeTrackIndex]?.type === "youtube") {
+              e.target.loadVideoById(detachedSongs[activeTrackIndex].id);
+              e.target.playVideo();
+            }
+          },
+          onStateChange: (e) => {
+            if (e.data === 0 && detachedSongs[activeTrackIndex]?.type === "youtube") {
+              const next = (activeTrackIndex + 1) % detachedSongs.length;
+              selectDetachedSong(next, true);
+            }
+          }
+        }
+      });
+    }
+
+    function selectDetachedSong(index, autoAdvance = false) {
+      activeTrackIndex = index;
+      renderDetachedPlaylist();
+      loadMediaItem(detachedSongs[index], !autoAdvance);
+    }
+
+    function toggleDetachedSound() {
+      const activeItem = detachedSongs[activeTrackIndex];
+      if (activeItem?.type === "mp4") {
+        mp4Player.muted = !mp4Player.muted;
+        soundToggleBtn.innerHTML = mp4Player.muted ? iconMuted : iconUnmuted;
+        return;
+      }
+
+      if (detachedPlayer && ytPlayerReady && typeof detachedPlayer.isMuted === "function") {
+        if (detachedPlayer.isMuted()) {
+          detachedPlayer.unMute();
+          detachedPlayer.setVolume(100);
+          soundToggleBtn.innerHTML = iconUnmuted;
+        } else {
+          detachedPlayer.mute();
+          soundToggleBtn.innerHTML = iconMuted;
+        }
+      }
+    }
+
     renderDetachedPlaylist();
-
-    if (detachedPlayer && typeof detachedPlayer.loadVideoById === "function") {
-      detachedPlayer.loadVideoById(detachedSongs[index].id);
-      if (!autoAdvance && detachedPlayer.isMuted()) {
-        detachedPlayer.unMute();
-        detachedPlayer.setVolume(100);
-        soundToggleBtn.innerHTML = iconUnmuted;
-      }
-    }
-  }
-
-  function toggleDetachedSound() {
-    if (!detachedPlayer || typeof detachedPlayer.isMuted !== "function") return;
-    if (detachedPlayer.isMuted()) {
-      detachedPlayer.unMute();
-      detachedPlayer.setVolume(100);
-      soundToggleBtn.innerHTML = iconUnmuted;
-    } else {
-      detachedPlayer.mute();
-      soundToggleBtn.innerHTML = iconMuted;
-    }
-  }
-
-  renderDetachedPlaylist();
-</script>
+  </script>
 </body>
 </html>
