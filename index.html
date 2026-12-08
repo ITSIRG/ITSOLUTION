@@ -597,7 +597,8 @@
       font-size: 15px;
       pointer-events: none;
       z-index: 1;
-    }/* Border-Free Floating Avatar Button */
+    }
+/* Border-Free Floating Avatar Launcher */
     .chat-launcher {
       position: fixed;
       bottom: 0px;
@@ -616,10 +617,14 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.2s ease, filter 0.2s ease;
+      z-index: 999;
     }
     .chat-launcher:hover {
       transform: translateY(-3px) scale(1.15);
       filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    }
+    .chat-launcher.hidden {
+      display: none;
     }
     .chat-launcher img {
       width: 100%;
@@ -634,9 +639,9 @@
 
     .chat-window {
       position: fixed;
-      bottom: 104px;
+      bottom: 10px;
       right: 24px;
-      width: 345px;
+      width: 350px;
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 16px;
@@ -644,22 +649,58 @@
       display: none;
       flex-direction: column;
       overflow: hidden;
+      z-index: 1000;
+      transition: width 0.2s ease, height 0.2s ease, bottom 0.2s ease;
     }
     .chat-window.open {
       display: flex;
     }
 
+    /* Maximized State */
+    .chat-window.maximized {
+      width: min(680px, calc(100vw - 32px));
+      height: calc(100vh - 172px);
+      bottom: 10px;
+      right: 16px;
+    }
+    .chat-window.maximized .chat-body {
+      flex: 1;
+      height: auto;
+    }
+
+    /* Minimized State: बार को AI Avatar के ठीक नीचे शिफ्ट करना */
+    .chat-window.minimized {
+      width: 245px;
+      bottom: 10px;
+      right: 24px;
+      border-radius: 12px;
+    }
+    .chat-window.minimized .chat-body,
+    .chat-window.minimized .chat-footer,
+    .chat-window.minimized #maxBtn {
+      display: none;
+    }
+
     .chat-header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
+      justify-content: space-between;
+      padding: 10px 12px;
       background: #0f172a;
       border-bottom: 1px solid #334155;
     }
+    .chat-window.minimized .chat-header {
+      border-bottom: none;
+      padding: 8px 10px;
+    }
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .chat-header img {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       object-fit: contain;
       border: none;
       background: transparent;
@@ -669,7 +710,35 @@
     }
     .chat-header span {
       font-weight: 600;
-      font-size: 15px;
+      font-size: 14px;
+    }
+
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .win-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .win-btn:hover {
+      background: #334155;
+    }
+    .win-btn.close-btn:hover {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
     }
 
     .chat-body {
@@ -689,8 +758,8 @@
       justify-content: flex-end;
     }
     .msg-row img {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       object-fit: contain;
       border: none;
       background: transparent;
@@ -708,6 +777,7 @@
       line-height: 1.45;
       max-width: 76%;
       white-space: pre-line;
+      word-break: break-word;
     }
     .msg-row.user .msg-bubble {
       background: #0284c7;
@@ -740,6 +810,10 @@
       color: #0f172a;
       font-weight: 600;
       cursor: pointer;
+    }
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   </style><link rel="icon" type="image/png" href="./icon-192.png">
 </head>
@@ -1330,26 +1404,25 @@
       </form>
     </div>
   </div>
-<button class="chat-launcher" id="chatToggle" title="चैट खोलें">
-    <img src="./bot1.png" alt="Chat Avatar" />
+<button class="chat-launcher" id="chatToggle" title="OM से बात करें">
+    <img src="https://itsirg.github.io/ITSOLUTION/bot1.png" alt="OM Avatar" />
   </button>
-
   <div class="chat-window" id="chatWindow">
     <div class="chat-header">
-      <img src="./bot1.png" alt="Bot Avatar" />
-      <span>OM- AI Assistant</span>
-    </div>
-
-    <div class="chat-body" id="chatBody">
-      <div class="msg-row">
-        <img src="./bot2.png" alt="Bot" />
-        <div class="msg-bubble">नमस्ते! मैं आपकी क्या सहायता कर सकता हूँ।</div>
+      <div class="chat-header-left">
+        <img src="https://itsirg.github.io/ITSOLUTION/bot1.png" alt="OM Avatar" />
+        <span id="botNameTitle">OM - AI Assistant</span>
+      </div>
+      <div class="win-controls">
+        <button type="button" class="win-btn" id="minBtn" title="Minimize">−</button>
+        <button type="button" class="win-btn" id="maxBtn" title="Maximize">□</button>
+        <button type="button" class="win-btn close-btn" id="closeBtn" title="Close">×</button>
       </div>
     </div>
-
+    <div class="chat-body" id="chatBody"></div>
     <form class="chat-footer" id="chatForm">
       <input type="text" id="userInput" placeholder="यहाँ लिखें..." autocomplete="off" required />
-      <button type="submit">भेजें</button>
+      <button type="submit" class="send-btn" id="sendBtn">भेजें</button>
     </form>
   </div>
   <script>
@@ -2140,80 +2213,109 @@
     renderDetachedPlaylist();
   </script>
   <script>
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwr_giDfujCHro_hYd0mWeF1s2glFAzj6kXa7jX6hscpm3pV4zbTlLCSdoReZG1wlvJTA/exec";
+    const BOT_NAME = "OM";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwr_giDfujCHro_hYd0mWeF1s2glFAzj6kXa7jX6hscpm3pV4zbTlLCSdoReZG1wlvJTA/exec";
+
     const chatToggle = document.getElementById("chatToggle");
     const chatWindow = document.getElementById("chatWindow");
     const chatBody = document.getElementById("chatBody");
     const chatForm = document.getElementById("chatForm");
     const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const botNameTitle = document.getElementById("botNameTitle");
+
+    const minBtn = document.getElementById("minBtn");
+    const maxBtn = document.getElementById("maxBtn");
+    const closeBtn = document.getElementById("closeBtn");
+
+    document.title = `${BOT_NAME} - AI Assistant`;
+    botNameTitle.textContent = BOT_NAME;
+
+    function openChatWindow() {
+      chatWindow.classList.add("open");
+      chatWindow.classList.remove("minimized");
+      minBtn.textContent = "−";
+      chatToggle.classList.add("hidden");
+      userInput.focus();
+    }
+
+    function closeChatWindow() {
+      chatWindow.classList.remove("open", "minimized", "maximized");
+      minBtn.textContent = "−";
+      maxBtn.textContent = "□";
+      chatToggle.classList.remove("hidden");
+    }
 
     chatToggle.addEventListener("click", () => {
-      chatWindow.classList.toggle("open");
-      userInput.focus();
+      openChatWindow();
     });
 
-    // मैसेज स्क्रीन पर जोड़ने का फ़ंक्शन
+    minBtn.addEventListener("click", () => {
+      chatWindow.classList.remove("maximized");
+      maxBtn.textContent = "□";
+      const isMin = chatWindow.classList.toggle("minimized");
+      minBtn.textContent = isMin ? "▢" : "−";
+    });
+
+    maxBtn.addEventListener("click", () => {
+      chatWindow.classList.remove("minimized");
+      minBtn.textContent = "−";
+      const isMax = chatWindow.classList.toggle("maximized");
+      maxBtn.textContent = isMax ? "❐" : "□";
+    });
+
+    closeBtn.addEventListener("click", () => {
+      closeChatWindow();
+    });
+
     function addMessage(text, sender) {
       const row = document.createElement("div");
       row.className = `msg-row ${sender}`;
 
       if (sender === "bot") {
         row.innerHTML = `
-          <img src="./bot2.png" alt="Bot" />
-          <div class="msg-bubble">${text}</div>
+          <img src="https://itsirg.github.io/ITSOLUTION/bot2.png" alt="${BOT_NAME}" />
+          <div class="msg-bubble"></div>
         `;
+        row.querySelector(".msg-bubble").textContent = text;
       } else {
-        row.innerHTML = `<div class="msg-bubble">${text}</div>`;
+        row.innerHTML = `<div class="msg-bubble"></div>`;
+        row.querySelector(".msg-bubble").textContent = text;
       }
 
       chatBody.appendChild(row);
       chatBody.scrollTop = chatBody.scrollHeight;
+      return row.querySelector(".msg-bubble");
     }
 
+    addMessage(`नमस्ते! मेरा नाम ${BOT_NAME} है ।  मैं आपकी क्या सहायता कर सकता हूँ?`, "bot");
 
-async function fetchBotReply(message) {
-  const response = await fetch(APPS_SCRIPT_URL, {
-    method: "POST",
-    // Apps Script के साथ CORS/preflight झंझट से बचने के लिए text/plain भेजना सबसे आसान रहता है
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ message })
-  });
-
-  const data = await response.json();
-  return data.reply || "कोई उत्तर नहीं मिला।";
-}
-
-chatForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const text = userInput.value.trim();
-  if (!text) return;
-
-  addMessage(text, "user");
-  userInput.value = "";
-  addMessage("Typing...", "bot");
-  const thinkingBubble = chatBody.lastElementChild.querySelector(".msg-bubble");
-
-  try {
-    const reply = await fetchBotReply(text);
-    thinkingBubble.textContent = reply;
-  } catch (err) {
-    thinkingBubble.textContent = "कनेक्शन में समस्या आई। URL या इंटरनेट जाँचें।";
-  }
-});
-
-    // फ़ॉर्म सबमिट होने पर बातचीत चलाना
-    chatForm.addEventListener("submit", (e) => {
+    chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = userInput.value.trim();
       if (!text) return;
 
       addMessage(text, "user");
       userInput.value = "";
+      userInput.disabled = true;
+      sendBtn.disabled = true;
+      const botBubble = addMessage("Typing.....", "bot");
 
-      setTimeout(() => {
-        const reply = getBotReply(text);
-        addMessage(reply, "bot");
-      }, 400);
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        botBubble.textContent = data.reply || "कोई उत्तर नहीं मिला।";
+      } catch (err) {
+        botBubble.textContent = "कनेक्शन में समस्या आई। URL या इंटरनेट जाँचें।";
+      } finally {
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
     });
   </script>
 </body>
