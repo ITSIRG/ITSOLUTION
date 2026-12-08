@@ -597,34 +597,46 @@
       font-size: 15px;
       pointer-events: none;
       z-index: 1;
-    }
-    /* फ्लोटिंग Avatar बटन */
+    }/* Border-Free Floating Avatar Button */
     .chat-launcher {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      border: 2px solid #38bdf8;
+      bottom: 0px;
+      right: 10px;
+      width: 15%;
+      height: 15%;
+      border: none;
+      background: transparent;
       padding: 0;
-      overflow: hidden;
+      margin: 0;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      background: #1e293b;
+      outline: none;
+      box-shadow: none;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .chat-launcher:hover {
+      transform: translateY(-3px) scale(1.15);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
     }
     .chat-launcher img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      display: block;
     }
 
-    /* चैट विंडो */
     .chat-window {
       position: fixed;
-      bottom: 96px;
+      bottom: 104px;
       right: 24px;
-      width: 340px;
+      width: 345px;
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 16px;
@@ -637,7 +649,6 @@
       display: flex;
     }
 
-    /* हेडर */
     .chat-header {
       display: flex;
       align-items: center;
@@ -647,17 +658,23 @@
       border-bottom: 1px solid #334155;
     }
     .chat-header img {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid #38bdf8;
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      display: block;
+    }
+    .chat-header span {
+      font-weight: 600;
+      font-size: 15px;
     }
 
-    /* मैसेज एरिया */
     .chat-body {
       padding: 14px;
-      height: 260px;
+      height: 265px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -672,11 +689,15 @@
       justify-content: flex-end;
     }
     .msg-row img {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      object-fit: cover;
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
       flex-shrink: 0;
+      display: block;
     }
     .msg-bubble {
       background: #334155;
@@ -684,8 +705,9 @@
       border-radius: 12px;
       border-top-left-radius: 2px;
       font-size: 14px;
-      line-height: 1.4;
-      max-width: 75%;
+      line-height: 1.45;
+      max-width: 76%;
+      white-space: pre-line;
     }
     .msg-row.user .msg-bubble {
       background: #0284c7;
@@ -693,10 +715,9 @@
       border-top-right-radius: 2px;
     }
 
-    /* टाइपिंग इनपुट एरिया */
     .chat-footer {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       padding: 10px;
       background: #0f172a;
       border-top: 1px solid #334155;
@@ -709,8 +730,9 @@
       background: #1e293b;
       color: #f8fafc;
       outline: none;
+      font-size: 14px;
     }
-    .chat-footer button {
+    .send-btn {
       padding: 8px 14px;
       border: none;
       border-radius: 8px;
@@ -1309,19 +1331,19 @@
     </div>
   </div>
 <button class="chat-launcher" id="chatToggle" title="चैट खोलें">
-    <img src="./icon-512.png" alt="Chat Avatar" />
+    <img src="./bot1.png" alt="Chat Avatar" />
   </button>
 
   <div class="chat-window" id="chatWindow">
     <div class="chat-header">
-      <img src="./icon-512.png" alt="Bot Avatar" />
+      <img src="./bot1.png" alt="Bot Avatar" />
       <span>OM- AI Assistant</span>
     </div>
 
     <div class="chat-body" id="chatBody">
       <div class="msg-row">
-        <img src="./icon-512.png" alt="Bot" />
-        <div class="msg-bubble">नमस्ते! मुझसे कुछ भी पूछें।</div>
+        <img src="./bot2.png" alt="Bot" />
+        <div class="msg-bubble">नमस्ते! मैं आपकी क्या सहायता कर सकता हूँ।</div>
       </div>
     </div>
 
@@ -2137,7 +2159,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwr_giDfujCHro_
 
       if (sender === "bot") {
         row.innerHTML = `
-          <img src="./icon-512.png" alt="Bot" />
+          <img src="./bot2.png" alt="Bot" />
           <div class="msg-bubble">${text}</div>
         `;
       } else {
@@ -2168,7 +2190,7 @@ chatForm.addEventListener("submit", async (e) => {
 
   addMessage(text, "user");
   userInput.value = "";
-  addMessage("सोच रहा हूँ...", "bot");
+  addMessage("Typing...", "bot");
   const thinkingBubble = chatBody.lastElementChild.querySelector(".msg-bubble");
 
   try {
