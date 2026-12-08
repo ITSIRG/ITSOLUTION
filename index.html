@@ -598,6 +598,127 @@
       pointer-events: none;
       z-index: 1;
     }
+    /* फ्लोटिंग Avatar बटन */
+    .chat-launcher {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid #38bdf8;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      background: #1e293b;
+    }
+    .chat-launcher img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* चैट विंडो */
+    .chat-window {
+      position: fixed;
+      bottom: 96px;
+      right: 24px;
+      width: 340px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-window.open {
+      display: flex;
+    }
+
+    /* हेडर */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+    }
+    .chat-header img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #38bdf8;
+    }
+
+    /* मैसेज एरिया */
+    .chat-body {
+      padding: 14px;
+      height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+    .msg-row img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .msg-bubble {
+      background: #334155;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border-top-left-radius: 2px;
+      font-size: 14px;
+      line-height: 1.4;
+      max-width: 75%;
+    }
+    .msg-row.user .msg-bubble {
+      background: #0284c7;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 2px;
+    }
+
+    /* टाइपिंग इनपुट एरिया */
+    .chat-footer {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+    }
+    .chat-footer input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      outline: none;
+    }
+    .chat-footer button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style><link rel="icon" type="image/png" href="./icon-192.png">
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1187,7 +1308,28 @@
       </form>
     </div>
   </div>
+<button class="chat-launcher" id="chatToggle" title="चैट खोलें">
+    <img src="./icon-512.png" alt="Chat Avatar" />
+  </button>
 
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <img src="./icon-512.png" alt="Bot Avatar" />
+      <span>ITS Assistant</span>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div class="msg-row">
+        <img src="./icon-512.png" alt="Bot" />
+        <div class="msg-bubble">नमस्ते! मुझसे कुछ भी पूछें।</div>
+      </div>
+    </div>
+
+    <form class="chat-footer" id="chatForm">
+      <input type="text" id="userInput" placeholder="यहाँ लिखें..." autocomplete="off" required />
+      <button type="submit">भेजें</button>
+    </form>
+  </div>
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3yrY4ETTYDhiSW5iKuoEDD5B1K-o08O-0rBIWHBtdJpk2PYC5Y0zbLC27ocp-l0Ls/exec";
     const AUTO_REFRESH_INTERVAL_MS = 120000;
@@ -1974,6 +2116,83 @@
     }
 
     renderDetachedPlaylist();
+  </script>
+  <script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbytIE8pkYhrdp2pzPKV9IOWXFED2UK1IQOrz3OS65ma3BpkIb-_HC10cmKDbU6NvGgA/exec";
+    const chatToggle = document.getElementById("chatToggle");
+    const chatWindow = document.getElementById("chatWindow");
+    const chatBody = document.getElementById("chatBody");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+
+    chatToggle.addEventListener("click", () => {
+      chatWindow.classList.toggle("open");
+      userInput.focus();
+    });
+
+    // मैसेज स्क्रीन पर जोड़ने का फ़ंक्शन
+    function addMessage(text, sender) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${sender}`;
+
+      if (sender === "bot") {
+        row.innerHTML = `
+          <img src="./avatar.png" alt="Bot" />
+          <div class="msg-bubble">${text}</div>
+        `;
+      } else {
+        row.innerHTML = `<div class="msg-bubble">${text}</div>`;
+      }
+
+      chatBody.appendChild(row);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+
+async function fetchBotReply(message) {
+  const response = await fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    // Apps Script के साथ CORS/preflight झंझट से बचने के लिए text/plain भेजना सबसे आसान रहता है
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ message })
+  });
+
+  const data = await response.json();
+  return data.reply || "कोई उत्तर नहीं मिला।";
+}
+
+chatForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = userInput.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  userInput.value = "";
+  addMessage("सोच रहा हूँ...", "bot");
+  const thinkingBubble = chatBody.lastElementChild.querySelector(".msg-bubble");
+
+  try {
+    const reply = await fetchBotReply(text);
+    thinkingBubble.textContent = reply;
+  } catch (err) {
+    thinkingBubble.textContent = "कनेक्शन में समस्या आई। URL या इंटरनेट जाँचें।";
+  }
+});
+
+    // फ़ॉर्म सबमिट होने पर बातचीत चलाना
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      userInput.value = "";
+
+      setTimeout(() => {
+        const reply = getBotReply(text);
+        addMessage(reply, "bot");
+      }, 400);
+    });
   </script>
 </body>
 </html>
