@@ -815,6 +815,42 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
+    /* Typing Indicator Animation */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 2px;
+  height: 18px;
+}
+
+.typing-indicator span {
+  width: 7px;
+  height: 7px;
+  background-color: #38bdf8; /* डॉट्स का रंग (आप चाहें तो #e2e8f0 रख सकते हैं) */
+  border-radius: 50%;
+  display: inline-block;
+  animation: typingBounce 1.4s infinite ease-in-out both;
+}
+
+.typing-indicator span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes typingBounce {
+  0%, 80%, 100% {
+    transform: scale(0.4);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
   </style><link rel="icon" type="image/png" href="./icon-192.png">
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2388,7 +2424,8 @@
       userInput.value = "";
       userInput.disabled = true;
       sendBtn.disabled = true;
-      const botBubble = addMessage("Typing.....", "bot");
+      const botBubble = addMessage("", "bot");
+botBubble.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
