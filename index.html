@@ -2011,19 +2011,75 @@
       document.body.style.overflow = "";
     }
   </script>
+
+        if (ytApiReady && detachedPlayer && ytPlayerReady && typeof detachedPlayer.loadVideoById === "function") {
+          detachedPlayer.loadVideoById(item.id);
+          if (unmuteOnSelect) {
+            detachedPlayer.unMute();
+            detachedPlayer.setVolume(100);
+            soundToggleBtn.innerHTML = iconUnmuted;
+          } else {
+            detachedPlayer.mute();
+            soundToggleBtn.innerHTML = iconMuted;
+          }
+        }
+        return;
+      }
+
+      pauseYouTubeIfPlaying();
+      const ytIframe = document.querySelector("#mediaStage iframe:not(#portalFrame)");
+      if (ytIframe) ytIframe.style.display = "none";
+
+      if (item.type === "mp4") {
+        portalFrame.classList.add("hidden");
+        portalFrame.style.display = "none";
+        portalFrame.removeAttribute("src");
+
+        mp4Player.classList.remove("hidden");
+        mp4Player.style.display = "block";
+        mp4Player.src = item.src;
+        mp4Player.muted = !unmuteOnSelect;
+        mp4Player.onended = () => {
+          const next = (activeTrackIndex + 1) % detachedSongs.length;
+          selectDetachedSong(next, true);
+        };
+        mp4Player.onerror = () => {
+          console.error("MP4 Load Error:", item.src, mp4Player.error);
+        };
+        soundToggleBtn.innerHTML = mp4Player.muted ? iconMuted : iconUnmuted;
+        mp4Player.play().catch(err => console.warn("MP4 play warning:", err));
+        return;
+      }
+
+      mp4Player.classList.add("hidden");
+      mp4Player.style.display = "none";
+      mp4Player.pause();
+      mp4Player.removeAttribute("src");
+
+      portalFrame.classList.remove("hidden");
+      portalFrame.style.display = "block";
+      portalFrame.src = item.src;
+    }
+
+    function onYouTubeIframeAPIReady() {
+      ytApiReady = true;
+      const firstYtItem = detachedSongs.find(s => s.type === "youtube");
+      const initialVideoId = firstYtItem ? firstYtItem.id : "zsOYnYMi3B8";
+
+      detachedPlayer = new YT.Player("ytMainPlayer", {
 <!-- YouTube IFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <!-- Multi-Source Video & Playlist Controller -->
   <script>
     const detachedSongs = [
-      {
+        {
         type: "mp4",
         src: "./intro.mp4",
-        thumb: "./icon-512.png",
-        title: "ITS INTRO",
+        thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
+        title: "ITS Intro",
         artist: "IT SOLUTION OFFICIAL"
-      },
+        }
       {
         type: "youtube",
         id: "zsOYnYMi3B8",
@@ -2037,6 +2093,13 @@
         thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
         title: "iGOT Karmyogi",
         artist: "iGOT Portal"
+      },
+      {
+        type: "mp4",
+        src: "https://ts.uppolice.gov.in/CCTNS-Training/video/gdregistrion.mp4",
+        thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
+        title: "GD Registration Training",
+        artist: "UP Police CCTNS Training"
       }
     ];
 
@@ -2151,11 +2214,10 @@
 
     function onYouTubeIframeAPIReady() {
       ytApiReady = true;
-      const firstYtItem = detachedSongs.find(s => s.type === "youtube");
-      const initialVideoId = firstYtItem ? firstYtItem.id : "zsOYnYMi3B8";
+      const firstYtItem = detachedSongs.find(s => s.type === "youtube") || detachedSongs[0];
 
       detachedPlayer = new YT.Player("ytMainPlayer", {
-        videoId: initialVideoId,
+        videoId: firstYtItem.id,
         playerVars: {
           autoplay: detachedSongs[activeTrackIndex]?.type === "youtube" ? 1 : 0,
           mute: 1,
@@ -2167,12 +2229,9 @@
             ytPlayerReady = true;
             e.target.mute();
             soundToggleBtn.innerHTML = iconMuted;
-
             if (detachedSongs[activeTrackIndex]?.type === "youtube") {
               e.target.loadVideoById(detachedSongs[activeTrackIndex].id);
               e.target.playVideo();
-            } else if (detachedSongs[activeTrackIndex]?.type === "mp4") {
-              loadMediaItem(detachedSongs[activeTrackIndex], false);
             }
           },
           onStateChange: (e) => {
@@ -2185,14 +2244,17 @@
       });
     }
 
+    function selectDetachedSong(index, autoAdvance = false) {
+      activeTrackIndex = index;
+      renderDetachedPlaylist();
+      loadMediaItem(detachedSongs[index], !autoAdvance);
+    }
+
     function toggleDetachedSound() {
       const activeItem = detachedSongs[activeTrackIndex];
       if (activeItem?.type === "mp4") {
         mp4Player.muted = !mp4Player.muted;
         soundToggleBtn.innerHTML = mp4Player.muted ? iconMuted : iconUnmuted;
-        if (!mp4Player.muted && mp4Player.paused) {
-          mp4Player.play().catch(err => console.warn("MP4 unmute play warning:", err));
-        }
         return;
       }
 
