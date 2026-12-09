@@ -2302,7 +2302,7 @@
     startInitialPlaylistPlayback();
   }
 </script>
-  <script>
+<script>
     const BOT_NAME = "OM";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwr_giDfujCHro_hYd0mWeF1s2glFAzj6kXa7jX6hscpm3pV4zbTlLCSdoReZG1wlvJTA/exec";
 
@@ -2318,6 +2318,7 @@
     const maxBtn = document.getElementById("maxBtn");
     const closeBtn = document.getElementById("closeBtn");
 
+    document.title = `${BOT_NAME} - AI Assistant`;
     botNameTitle.textContent = BOT_NAME;
 
     function openChatWindow() {
@@ -2406,8 +2407,6 @@
         userInput.focus();
       }
     });
-  </script>
-
-          
+</script>      
 </body>
 </html>
