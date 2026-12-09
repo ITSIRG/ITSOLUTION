@@ -598,223 +598,6 @@
       pointer-events: none;
       z-index: 1;
     }
-/* Border-Free Floating Avatar Launcher */
-    .chat-launcher {
-      position: fixed;
-      bottom: 0px;
-      right: 10px;
-      width: 15%;
-      height: 15%;
-      border: none;
-      background: transparent;
-      padding: 0;
-      margin: 0;
-      cursor: pointer;
-      outline: none;
-      box-shadow: none;
-      border-radius: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s ease, filter 0.2s ease;
-      z-index: 999;
-    }
-    .chat-launcher:hover {
-      transform: translateY(-3px) scale(1.15);
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
-    }
-    .chat-launcher.hidden {
-      display: none;
-    }
-    .chat-launcher img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border: none;
-      background: transparent;
-      border-radius: 0;
-      box-shadow: none;
-      display: block;
-    }
-
-    .chat-window {
-      position: fixed;
-      bottom: 10px;
-      right: 24px;
-      width: 350px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-      z-index: 1000;
-      transition: width 0.2s ease, height 0.2s ease, bottom 0.2s ease;
-    }
-    .chat-window.open {
-      display: flex;
-    }
-
-    /* Maximized State */
-    .chat-window.maximized {
-      width: min(680px, calc(100vw - 32px));
-      height: calc(100vh - 172px);
-      bottom: 10px;
-      right: 16px;
-    }
-    .chat-window.maximized .chat-body {
-      flex: 1;
-      height: auto;
-    }
-
-    /* Minimized State: बार को AI Avatar के ठीक नीचे शिफ्ट करना */
-    .chat-window.minimized {
-      width: 170px;
-      bottom: 10px;
-      right: 24px;
-      border-radius: 12px;
-    }
-    .chat-window.minimized .chat-body,
-    .chat-window.minimized .chat-footer,
-    .chat-window.minimized #maxBtn {
-      display: none;
-    }
-
-    .chat-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: #0f172a;
-      border-bottom: 1px solid #334155;
-    }
-    .chat-window.minimized .chat-header {
-      border-bottom: none;
-      padding: 8px 10px;
-    }
-    .chat-header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .chat-header img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      border: none;
-      background: transparent;
-      border-radius: 0;
-      box-shadow: none;
-      display: block;
-    }
-    .chat-header span {
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .win-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .win-btn {
-      width: 26px;
-      height: 26px;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      background: #1e293b;
-      color: #e2e8f0;
-      font-size: 13px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .win-btn:hover {
-      background: #334155;
-    }
-    .win-btn.close-btn:hover {
-      background: #dc2626;
-      border-color: #ef4444;
-      color: #ffffff;
-    }
-
-    .chat-body {
-      padding: 14px;
-      height: 265px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .msg-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .msg-row.user {
-      justify-content: flex-end;
-    }
-    .msg-row img {
-      width: 32px;
-      height: 32px;
-      object-fit: contain;
-      border: none;
-      background: transparent;
-      border-radius: 0;
-      box-shadow: none;
-      flex-shrink: 0;
-      display: block;
-    }
-    .msg-bubble {
-      background: #334155;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border-top-left-radius: 2px;
-      font-size: 14px;
-      line-height: 1.45;
-      max-width: 76%;
-      white-space: pre-line;
-      word-break: break-word;
-    }
-    .msg-row.user .msg-bubble {
-      background: #0284c7;
-      border-top-left-radius: 12px;
-      border-top-right-radius: 2px;
-    }
-
-    .chat-footer {
-      display: flex;
-      gap: 8px;
-      padding: 10px;
-      background: #0f172a;
-      border-top: 1px solid #334155;
-    }
-    .chat-footer input {
-      flex: 1;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      outline: none;
-      font-size: 14px;
-    }
-    .send-btn {
-      padding: 8px 14px;
-      border: none;
-      border-radius: 8px;
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .send-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
     /* Typing Indicator Animation */
 .typing-indicator {
   display: inline-flex;
@@ -851,6 +634,270 @@
     opacity: 1;
   }
 }
+/* Border-Free Floating Avatar Launcher */
+.chat-launcher {
+  position: fixed;
+  bottom: 0px;
+  right: 90px;
+  width: 125px;   /* अपनी आवश्यकतानुसार बदलें */
+  height: 135px; /* इमेज के आस्पेक्ट रेशियो के अनुसार */
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  z-index: 999;
+}
+.chat-launcher:hover {
+  transform: translateY(-3px) scale(1.04);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+.chat-launcher.hidden {
+  display: none;
+}
+
+/* अवतार कंटेनर व दोनों PNG फ्रेम्स */
+.chat-launcher .om-avatar-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  animation: omFloat 3.2s ease-in-out infinite;
+}
+.chat-launcher .om-avatar-wrap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  display: block;
+}
+.chat-launcher .om-pose-idle {
+  opacity: 1;
+  z-index: 1;
+  transition: opacity 0.6s ease-in-out;
+}
+.chat-launcher .om-pose-namaste {
+  --base-transform: scale(1) translateY(0px);
+  opacity: 0;
+  z-index: 2;
+  transform-origin: bottom center;
+  transform: var(--base-transform);
+  transition: opacity 0.6s ease-in-out, transform 0.35s ease;
+  animation: omNamasteLoop 6s ease-in-out infinite;
+}
+.chat-launcher:hover .om-pose-namaste {
+  animation: none;
+  opacity: 1;
+  transform: var(--base-transform) scale(1.03);
+}
+.chat-launcher:hover .om-pose-idle {
+  opacity: 0;
+}
+
+@keyframes omNamasteLoop {
+  0%, 40%   { opacity: 0; }
+  50%, 80%  { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+
+@keyframes omFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-5px); }
+}
+
+.chat-window {
+  position: fixed;
+  bottom: 10px;
+  right: 24px;
+  width: 350px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+  transition: width 0.2s ease, height 0.2s ease, bottom 0.2s ease;
+}
+.chat-window.open {
+  display: flex;
+}
+
+/* Maximized State */
+.chat-window.maximized {
+  width: min(680px, calc(100vw - 32px));
+  height: calc(100vh - 172px);
+  bottom: 10px;
+  right: 16px;
+}
+.chat-window.maximized .chat-body {
+  flex: 1;
+  height: auto;
+}
+
+/* Minimized State: बार को AI Avatar के ठीक नीचे शिफ्ट करना */
+.chat-window.minimized {
+  width: 170px;
+  bottom: 10px;
+  right: 24px;
+  border-radius: 12px;
+}
+.chat-window.minimized .chat-body,
+.chat-window.minimized .chat-footer,
+.chat-window.minimized #maxBtn {
+  display: none;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #0f172a;
+  border-bottom: 1px solid #334155;
+}
+.chat-window.minimized .chat-header {
+  border-bottom: none;
+  padding: 8px 10px;
+}
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chat-header img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+}
+.chat-header span {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.win-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.win-btn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.win-btn:hover {
+  background: #334155;
+}
+.win-btn.close-btn:hover {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.chat-body {
+  padding: 14px;
+  height: 265px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.msg-row.user {
+  justify-content: flex-end;
+}
+.msg-row img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  flex-shrink: 0;
+  display: block;
+}
+.msg-bubble {
+  background: #334155;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border-top-left-radius: 2px;
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: 76%;
+  white-space: pre-line;
+  word-break: break-word;
+}
+.msg-row.user .msg-bubble {
+  background: #0284c7;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 2px;
+}
+
+.chat-footer {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #0f172a;
+  border-top: 1px solid #334155;
+}
+.chat-footer input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  outline: none;
+  font-size: 14px;
+}
+.send-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+.send-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  }
   </style><link rel="icon" type="image/png" href="./icon-192.png">
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1439,26 +1486,30 @@
     </div>
   </div>
 <button class="chat-launcher" id="chatToggle" title="OM से बात करें">
-    <img src="https://itsirg.github.io/ITSOLUTION/bot1.png" alt="OM Avatar" />
-  </button>
-  <div class="chat-window" id="chatWindow">
-    <div class="chat-header">
-      <div class="chat-header-left">
-        <img src="https://itsirg.github.io/ITSOLUTION/bot1.png" alt="OM Avatar" />
-        <span id="botNameTitle">OM - AI Assistant</span>
-      </div>
-      <div class="win-controls">
-        <button type="button" class="win-btn" id="minBtn" title="Minimize">−</button>
-        <button type="button" class="win-btn" id="maxBtn" title="Maximize">□</button>
-        <button type="button" class="win-btn close-btn" id="closeBtn" title="Close">×</button>
-      </div>
+  <div class="om-avatar-wrap">
+    <img src="https://itsirg.github.io/ITSOLUTION/bot1.png" alt="OM Avatar" class="om-pose-idle" />
+    <img src="https://itsirg.github.io/ITSOLUTION/bot_namaste.png" alt="OM Namaste" class="om-pose-namaste" />
+  </div>
+</button>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <img src="https://itsirg.github.io/ITSOLUTION/bot1.png" alt="OM Avatar" />
+      <span id="botNameTitle">OM - AI Assistant</span>
     </div>
-    <div class="chat-body" id="chatBody"></div>
-    <form class="chat-footer" id="chatForm">
-      <input type="text" id="userInput" placeholder="यहाँ लिखें..." autocomplete="off" required />
-      <button type="submit" class="send-btn" id="sendBtn">भेजें</button>
-    </form>
-        </div>
+    <div class="win-controls">
+      <button type="button" class="win-btn" id="minBtn" title="Minimize">−</button>
+      <button type="button" class="win-btn" id="maxBtn" title="Maximize">□</button>
+      <button type="button" class="win-btn close-btn" id="closeBtn" title="Close">×</button>
+    </div>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <form class="chat-footer" id="chatForm">
+    <input type="text" id="userInput" placeholder="यहाँ लिखें..." autocomplete="off" required />
+    <button type="submit" class="send-btn" id="sendBtn">भेजें</button>
+  </form>
+</div>
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwh2ra5yAT3e7JYmn33SXnhwrW6SPEUeNWdVXZmHIChPS-EtNCN2tJiA14qF6kF6hZ2/exec";
     const AUTO_REFRESH_INTERVAL_MS = 120000;
