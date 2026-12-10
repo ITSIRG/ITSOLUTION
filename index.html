@@ -16,9 +16,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
-
-  <style>
-/* 1. Independent Video Player Box */
+<style>
+ /* 1. Independent Video Player Box */
 .yt-detached-player,
 .yt-detached-player * {
   box-sizing: border-box;
@@ -168,437 +167,467 @@
   color: #818cf8;
   flex-shrink: 0;
 }
-    body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: #e2e8f0; }
-    .brand-font { font-family: 'Orbitron', sans-serif; }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(10px);
-    }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
 
-    /* ================= PWA SPLASH SCREEN ================= */
-    #appSplash {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at center, #111c33 0%, #0b1120 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
 
-    #appSplash.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+.brand-font {
+  font-family: 'Orbitron', sans-serif;
+}
 
-    .splash-logo-wrap {
-      width: 104px;
-      height: 104px;
-      border-radius: 24px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 1;
-      animation: iconPulse 1.4s ease-in-out infinite;
-    }
+.glass-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+}
 
-    .splash-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 14px;
-    }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
 
-    .splash-title {
-      font-family: 'Orbitron', sans-serif;
-      color: #f8fafc;
-      font-size: 18px;
-      font-weight: 700;
-      margin: 20px 0 6px;
-      letter-spacing: 0.6px;
-      text-align: center;
-      animation: fadeUp 0.5s ease forwards;
-    }
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
 
-    .splash-subtitle {
-      color: #38bdf8;
-      font-size: 12px;
-      font-weight: 500;
-      margin: 0 0 22px;
-      letter-spacing: 0.4px;
-      text-align: center;
-      animation: fadeUp 0.5s ease 0.15s forwards;
-    }
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
 
-    .splash-loader {
-      width: 170px;
-      height: 4px;
-      background: rgba(56, 189, 248, 0.15);
-      border-radius: 99px;
-      overflow: hidden;
-    }
+::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
 
-    .splash-loader-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      border-radius: 99px;
-      animation: loadProgress 1.35s ease-in-out forwards;
-    }
+/* ================= PWA SPLASH SCREEN ================= */
+#appSplash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #111c33 0%, #0b1120 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
 
-    /* ================= PWA INSTALL BUTTON & OVERLAY ================= */
-    .btn-install-animated {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      background: #0284c7;
-      color: #ffffff;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      animation: pulseGlow 2s infinite;
-      transition: background 0.2s ease;
-    }
+#appSplash.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 
-    .btn-install-animated:hover {
-      background: #0369a1;
-    }
+.splash-logo-wrap {
+  width: 104px;
+  height: 104px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  animation: iconPulse 1.4s ease-in-out infinite;
+}
 
-    #installOverlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 17, 32, 0.88);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
+.splash-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 14px;
+}
 
-    #installOverlay.show {
-      display: flex;
-      opacity: 1;
-    }
+.splash-title {
+  font-family: 'Orbitron', sans-serif;
+  color: #f8fafc;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 20px 0 6px;
+  letter-spacing: 0.6px;
+  text-align: center;
+  animation: fadeUp 0.5s ease forwards;
+}
 
-    .install-card {
-      background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 28px 36px;
-      border-radius: 16px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-      transform: scale(0.8);
-      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
+.splash-subtitle {
+  color: #38bdf8;
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0 0 22px;
+  letter-spacing: 0.4px;
+  text-align: center;
+  animation: fadeUp 0.5s ease 0.15s forwards;
+}
 
-    .checkmark {
-      width: 60px;
-      height: 60px;
-      margin: 0 auto 12px;
-    }
+.splash-loader {
+  width: 170px;
+  height: 4px;
+  background: rgba(56, 189, 248, 0.15);
+  border-radius: 99px;
+  overflow: hidden;
+}
 
-    .checkmark-circle {
-      stroke: #22c55e;
-      stroke-width: 3;
-      stroke-dasharray: 166;
-      stroke-dashoffset: 166;
-      animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
-    }
+.splash-loader-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  border-radius: 99px;
+  animation: loadProgress 1.35s ease-in-out forwards;
+}
 
-    .checkmark-check {
-      stroke: #22c55e;
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-dasharray: 48;
-      stroke-dashoffset: 48;
-      animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
-    }
+/* ================= PWA INSTALL BUTTON & OVERLAY ================= */
+.btn-install-animated {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: #0284c7;
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  animation: pulseGlow 2s infinite;
+  transition: background 0.2s ease;
+}
 
-    @keyframes iconPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
-      50% { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(56, 189, 248, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
-    }
+.btn-install-animated:hover {
+  background: #0369a1;
+}
 
-    @keyframes pulseGlow {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
-      70% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
-    }
+#installOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 17, 32, 0.88);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
 
-    @keyframes fadeUp {
-      0% { transform: translateY(6px); opacity: 0; }
-      100% { transform: translateY(0); opacity: 1; }
-    }
+#installOverlay.show {
+  display: flex;
+  opacity: 1;
+}
 
-    @keyframes loadProgress {
-      0% { width: 0%; }
-      60% { width: 75%; }
-      100% { width: 100%; }
-    }
+.install-card {
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 28px 36px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  transform: scale(0.8);
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
 
-    @keyframes popIn {
-      to { transform: scale(1); }
-    }
+.checkmark {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 12px;
+}
 
-    @keyframes stroke {
-      100% { stroke-dashoffset: 0; }
-    }
+.checkmark-circle {
+  stroke: #22c55e;
+  stroke-width: 3;
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
 
-    @media print {
-      body * { visibility: hidden; }
-      #printableArea, #printableArea * { visibility: visible; }
-      #printableArea {
-        position: absolute; left: 0; top: 0; width: 100%;
-        background-color: #ffffff !important; color: #000000 !important; padding: 10px;
-      }
-      #printableArea th {
-        background-color: #f1f5f9 !important;
-        color: #000000 !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-      .no-print { display: none !important; }
-    }
+.checkmark-check {
+  stroke: #22c55e;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+}
 
-    .install-app-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
-      transition: all 0.2s ease;
-    }
+@keyframes iconPulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(56, 189, 248, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
 
-    .install-app-btn:hover {
-      background: linear-gradient(135deg, #1d4ed8, #1e40af);
-      transform: translateY(-1px);
-    }
+@keyframes pulseGlow {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+  70% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
 
-    @media print {
-      .install-app-btn {
-        display: none !important;
-      }
-    }
+@keyframes fadeUp {
+  0% { transform: translateY(6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
 
-    /* ================= INTERACTIVE THEME LINK / BUTTON ================= */
-    .rahul-tool-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      background: linear-gradient(135deg, rgba(14, 116, 144, 0.45), rgba(15, 23, 42, 0.92));
-      color: #e0f2fe;
-      text-decoration: none;
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-      border-radius: 8px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+@keyframes loadProgress {
+  0% { width: 0%; }
+  60% { width: 75%; }
+  100% { width: 100%; }
+}
 
-    .rahul-tool-btn::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(
-        120deg,
-        transparent,
-        rgba(56, 189, 248, 0.35),
-        transparent
-      );
-      transition: left 0.55s ease;
-    }
+@keyframes popIn {
+  to { transform: scale(1); }
+}
 
-    .rahul-tool-btn:hover::before {
-      left: 140%;
-    }
+@keyframes stroke {
+  100% { stroke-dashoffset: 0; }
+}
 
-    .rahul-tool-btn:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.75), rgba(15, 23, 42, 0.95));
-      border-color: #38bdf8;
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
-    }
+@media print {
+  body * { visibility: hidden; }
+  #printableArea, #printableArea * { visibility: visible; }
+  #printableArea {
+    position: absolute; left: 0; top: 0; width: 100%;
+    background-color: #ffffff !important; color: #000000 !important; padding: 10px;
+  }
+  #printableArea th {
+    background-color: #f1f5f9 !important;
+    color: #000000 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  .no-print { display: none !important; }
+}
 
-    .rahul-tool-btn:active {
-      transform: scale(0.97);
-    }
+.install-app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  transition: all 0.2s ease;
+}
 
-    .rahul-tool-btn .dl-icon {
-      color: #38bdf8;
-      transition: transform 0.25s ease;
-    }
+.install-app-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  transform: translateY(-1px);
+}
 
-    .rahul-tool-btn:hover .dl-icon {
-      transform: translateY(2px);
-      color: #ffffff;
-    }
+@media print {
+  .install-app-btn {
+    display: none !important;
+  }
+}
 
-    .rahul-tool-btn .version-pill {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(56, 189, 248, 0.18);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
+/* ================= INTERACTIVE THEME LINK / BUTTON ================= */
+.rahul-tool-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.45), rgba(15, 23, 42, 0.92));
+  color: #e0f2fe;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-    .rahul-tool-btn.downloading {
-      border-color: #22c55e;
-      box-shadow: 0 0 15px rgba(34, 197, 94, 0.35);
-    }
+.rahul-tool-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(56, 189, 248, 0.35),
+    transparent
+  );
+  transition: left 0.55s ease;
+}
 
-    /* ================= PDF PREVIEW MODAL ================= */
-    .pdf-modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(5, 10, 20, 0.85);
-      backdrop-filter: blur(6px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+.rahul-tool-btn:hover::before {
+  left: 140%;
+}
 
-    .pdf-modal-overlay.active {
-      display: flex;
-    }
+.rahul-tool-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.75), rgba(15, 23, 42, 0.95));
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+}
 
-    .pdf-modal-window {
-      width: 100%;
-      max-width: 960px;
-      height: 90vh;
-      background: #0f172a;
-      border: 1px solid #38bdf8;
-      border-radius: 12px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 20px rgba(56, 189, 248, 0.25);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+.rahul-tool-btn:active {
+  transform: scale(0.97);
+}
 
-    .pdf-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      background: #1e293b;
-      border-bottom: 1px solid #334155;
-      color: #f8fafc;
-      gap: 10px;
-    }
+.rahul-tool-btn .dl-icon {
+  color: #38bdf8;
+  transition: transform 0.25s ease;
+}
 
-    .pdf-modal-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+.rahul-tool-btn:hover .dl-icon {
+  transform: translateY(2px);
+  color: #ffffff;
+}
 
-    .pdf-status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-    }
+.rahul-tool-btn .version-pill {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
 
-    .pdf-modal-header h3 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-    }
+.rahul-tool-btn.downloading {
+  border-color: #22c55e;
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.35);
+}
 
-    .pdf-modal-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+/* ================= PDF PREVIEW MODAL ================= */
+.pdf-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(5, 10, 20, 0.85);
+  backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
 
-    .pdf-action-btn {
-      padding: 7px 14px;
-      border: none;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #ffffff;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+.pdf-modal-overlay.active {
+  display: flex;
+}
 
-    .close-btn { background: #ef4444; padding: 7px 11px; }
-    .close-btn:hover { background: #dc2626; }
+.pdf-modal-window {
+  width: 100%;
+  max-width: 960px;
+  height: 90vh;
+  background: #0f172a;
+  border: 1px solid #38bdf8;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 20px rgba(56, 189, 248, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 
-    .pdf-modal-body {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      background: #334155;
-      display: flex;
-      flex-direction: column;
-    }
+.pdf-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  color: #f8fafc;
+  gap: 10px;
+}
 
-    #pdfPreviewFrame {
-      width: 100%;
-      height: 100%;
-      flex: 1;
-      display: block;
-      background: #ffffff;
-      border: none;
-    }
+.pdf-modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-    .pdf-loader {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #e2e8f0;
-      font-size: 15px;
-      pointer-events: none;
-      z-index: 1;
-    }
-    /* Typing Indicator Animation */
+.pdf-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.pdf-modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pdf-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdf-action-btn {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-btn {
+  background: #ef4444;
+  padding: 7px 11px;
+}
+
+.close-btn:hover {
+  background: #dc2626;
+}
+
+.pdf-modal-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #334155;
+  display: flex;
+  flex-direction: column;
+}
+
+#pdfPreviewFrame {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  display: block;
+  background: #ffffff;
+  border: none;
+}
+
+.pdf-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e2e8f0;
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Typing Indicator Animation */
 .typing-indicator {
   display: inline-flex;
   align-items: center;
@@ -610,7 +639,7 @@
 .typing-indicator span {
   width: 7px;
   height: 7px;
-  background-color: #38bdf8; /* डॉट्स का रंग (आप चाहें तो #e2e8f0 रख सकते हैं) */
+  background-color: #38bdf8;
   border-radius: 50%;
   display: inline-block;
   animation: typingBounce 1.4s infinite ease-in-out both;
@@ -625,22 +654,17 @@
 }
 
 @keyframes typingBounce {
-  0%, 80%, 100% {
-    transform: scale(0.4);
-    opacity: 0.4;
-  }
-  40% {
-    transform: scale(1);
-    opacity: 1;
-  }
+  0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
 }
+
 /* Border-Free Floating Avatar Launcher */
 .chat-launcher {
   position: fixed;
   bottom: 0px;
   right: 90px;
-  width: 125px;   /* अपनी आवश्यकतानुसार बदलें */
-  height: 135px; /* इमेज के आस्पेक्ट रेशियो के अनुसार */
+  width: 125px;
+  height: 135px;
   border: none;
   background: transparent;
   padding: 0;
@@ -655,15 +679,16 @@
   transition: transform 0.2s ease, filter 0.2s ease;
   z-index: 999;
 }
+
 .chat-launcher:hover {
   transform: translateY(-3px) scale(1.04);
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
 }
+
 .chat-launcher.hidden {
   display: none;
 }
 
-/* अवतार कंटेनर व दोनों PNG फ्रेम्स */
 .chat-launcher .om-avatar-wrap {
   position: relative;
   width: 100%;
@@ -672,6 +697,7 @@
   overflow: hidden;
   animation: omFloat 3.2s ease-in-out infinite;
 }
+
 .chat-launcher .om-avatar-wrap img {
   position: absolute;
   inset: 0;
@@ -735,6 +761,7 @@
   0%, 100% { transform: translateY(0px); }
   50%      { transform: translateY(-5px); }
 }
+
 .chat-window {
   position: fixed;
   bottom: 10px;
@@ -750,29 +777,30 @@
   z-index: 1000;
   transition: width 0.2s ease, height 0.2s ease, bottom 0.2s ease;
 }
+
 .chat-window.open {
   display: flex;
 }
 
-/* Maximized State */
 .chat-window.maximized {
   width: min(680px, calc(100vw - 32px));
   height: calc(100vh - 172px);
   bottom: 10px;
   right: 16px;
 }
+
 .chat-window.maximized .chat-body {
   flex: 1;
   height: auto;
 }
 
-/* Minimized State: बार को AI Avatar के ठीक नीचे शिफ्ट करना */
 .chat-window.minimized {
   width: 170px;
   bottom: 10px;
   right: 24px;
   border-radius: 12px;
 }
+
 .chat-window.minimized .chat-body,
 .chat-window.minimized .chat-footer,
 .chat-window.minimized #maxBtn {
@@ -787,15 +815,18 @@
   background: #0f172a;
   border-bottom: 1px solid #334155;
 }
+
 .chat-window.minimized .chat-header {
   border-bottom: none;
   padding: 8px 10px;
 }
+
 .chat-header-left {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .chat-header img {
   width: 34px;
   height: 34px;
@@ -806,6 +837,7 @@
   box-shadow: none;
   display: block;
 }
+
 .chat-header span {
   font-weight: 600;
   font-size: 14px;
@@ -816,6 +848,7 @@
   align-items: center;
   gap: 6px;
 }
+
 .win-btn {
   width: 26px;
   height: 26px;
@@ -830,9 +863,11 @@
   align-items: center;
   justify-content: center;
 }
+
 .win-btn:hover {
   background: #334155;
 }
+
 .win-btn.close-btn:hover {
   background: #dc2626;
   border-color: #ef4444;
@@ -847,14 +882,17 @@
   flex-direction: column;
   gap: 12px;
 }
+
 .msg-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
+
 .msg-row.user {
   justify-content: flex-end;
 }
+
 .msg-row img {
   width: 32px;
   height: 32px;
@@ -866,6 +904,7 @@
   flex-shrink: 0;
   display: block;
 }
+
 .msg-bubble {
   background: #334155;
   padding: 8px 12px;
@@ -877,6 +916,7 @@
   white-space: pre-line;
   word-break: break-word;
 }
+
 .msg-row.user .msg-bubble {
   background: #0284c7;
   border-top-left-radius: 12px;
@@ -890,6 +930,7 @@
   background: #0f172a;
   border-top: 1px solid #334155;
 }
+
 .chat-footer input {
   flex: 1;
   padding: 8px 12px;
@@ -900,6 +941,7 @@
   outline: none;
   font-size: 14px;
 }
+
 .send-btn {
   padding: 8px 14px;
   border: none;
@@ -909,25 +951,26 @@
   font-weight: 600;
   cursor: pointer;
 }
+
 .send-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  }
-    /* Isolated Fixed Background Container */
+}
+
+/* Isolated Fixed Background Container */
 #ai-robotics-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   background: radial-gradient(circle at 50% 20%, #0f172a 0%, #0b1120 100%);
   overflow: hidden;
-  pointer-events: none; /* Taaki page ke buttons aur clicks block na hon */
+  pointer-events: none;
 }
 
-/* Subtle Moving Robotics Blueprint Grid */
 .cyber-grid {
   position: absolute;
   inset: 0;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
   background-size: 45px 45px;
@@ -941,7 +984,6 @@
   100% { transform: translateY(45px); }
 }
 
-/* Ambient AI Core Glows */
 .glow-orb {
   position: absolute;
   border-radius: 50%;
@@ -978,7 +1020,8 @@
   width: 100%;
   height: 100%;
 }
-    /* ================= SOP ACCORDION STYLES ================= */
+
+/* ================= SOP ACCORDION STYLES ================= */
 .sop-accordion-list {
   display: flex;
   flex-direction: column;
@@ -1047,7 +1090,6 @@
   transform: rotate(180deg);
 }
 
-/* Smooth Expand / Collapse Grid Trick */
 .sop-acc-collapse {
   display: grid;
   grid-template-rows: 0fr;
@@ -1079,7 +1121,225 @@
   text-align: left;
   font-size: 12.5px;
 }
-  </style><link rel="icon" type="image/png" href="./icon-192.png">
+
+/* ================= DUAL SIDE DOCK & DRAWER (LEFT & RIGHT) ================= */
+.dock-tabs {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 998;
+}
+
+.dock-tabs.dock-left {
+  left: 0;
+}
+
+.dock-tabs.dock-right {
+  right: 0;
+}
+
+.dock-tab {
+  writing-mode: vertical-rl;
+  background: rgba(15, 23, 42, 0.9);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 14px 9px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  backdrop-filter: blur(10px);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dock-tabs.dock-left .dock-tab {
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  box-shadow: 4px 4px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dock-tabs.dock-left .dock-tab:hover {
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.85), rgba(15, 23, 42, 0.96));
+  border-color: #38bdf8;
+  color: #ffffff;
+  padding-right: 13px;
+  box-shadow: 6px 6px 22px rgba(56, 189, 248, 0.28);
+}
+
+.dock-tabs.dock-right .dock-tab {
+  transform: rotate(180deg);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  box-shadow: 4px -4px 18px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dock-tabs.dock-right .dock-tab:hover {
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.85), rgba(15, 23, 42, 0.96));
+  border-color: #38bdf8;
+  color: #ffffff;
+  padding-right: 13px;
+  box-shadow: 6px -6px 22px rgba(56, 189, 248, 0.28);
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  width: 320px;
+  max-width: 88vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(14px);
+  color: #e2e8f0;
+  font-family: 'Inter', sans-serif;
+  z-index: 1001;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.side-drawer.drawer-left {
+  left: -350px;
+  border-right: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.12);
+  transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-drawer.drawer-left.open {
+  left: 0;
+}
+
+.side-drawer.drawer-right {
+  right: -350px;
+  border-left: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.12);
+  transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-drawer.drawer-right.open {
+  right: 0;
+}
+
+.side-drawer.drawer-phonebook {
+  width: 440px;
+  max-width: 92vw;
+}
+
+.side-drawer.drawer-phonebook.drawer-right {
+  right: -470px;
+}
+
+.side-drawer.drawer-phonebook.drawer-right.open {
+  right: 0;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  color: #38bdf8;
+  font-size: 14px;
+  letter-spacing: 0.4px;
+}
+
+.close-drawer {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.close-drawer:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.data-card {
+  background: rgba(11, 17, 32, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.quick-copy-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quick-copy-btn:hover {
+  background: rgba(2, 132, 199, 0.45);
+  color: #ffffff;
+}
+
+#drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+}
+
+#drawer-backdrop.show {
+  display: block;
+}
+
+/* Optional: Hide page sidebar (.sidebar / #sidebar) when drawer is open */
+.sidebar,
+#sidebar {
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+  visibility: visible;
+}
+
+body.drawer-open .sidebar,
+body.drawer-open #sidebar {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateX(-16px);
+}
+
+@media print {
+  .dock-tabs,
+  .side-drawer,
+  #drawer-backdrop {
+    display: none !important;
+  }
+}
+</style>
+<link rel="icon" type="image/png" href="./icon-192.png">
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- AI & Robotics Animated Background -->
@@ -1089,6 +1349,85 @@
   <div class="glow-orb orb-2"></div>
   <canvas id="neural-canvas"></canvas>
 </div>
+
+<!-- Left Side Dock & Drawer -->
+<div class="dock-tabs dock-left">
+  <button class="dock-tab" onclick="openSidePanel('left', 'panel-left-1')">📊 CCTNS TRAINING</button>
+  <button class="dock-tab" onclick="openSidePanel('left', 'panel-left-2')">🔗 Dock 2</button>
+</div>
+
+<div id="side-drawer-left" class="side-drawer drawer-left">
+  <div class="drawer-header">
+    <span id="drawer-title-left">Details</span>
+    <button class="close-drawer" onclick="closeSidePanel()">✕</button>
+  </div>
+
+  <div id="panel-left-1" class="drawer-content">
+    <h4 class="font-semibold text-cyan-300 mb-2">System Overview</h4>
+    <p class="text-xs text-slate-300">यहाँ बाएँ पैनल का डेटा रखें।</p>
+    <div class="data-card">Active Nodes: <strong>128</strong></div>
+    <div class="data-card">Status: <strong style="color:#38bdf8;">Online</strong></div>
+  </div>
+
+  <div id="panel-left-2" class="drawer-content" style="display:none;">
+    <h4 class="font-semibold text-cyan-300 mb-2">System Overview</h4>
+    <p class="text-xs text-slate-300">यहाँ बाएँ पैनल का डेटा रखें।</p>
+    <div class="data-card">Active Nodes: <strong>128</strong></div>
+    <div class="data-card">Status: <strong style="color:#38bdf8;">Online</strong></div>
+
+  </div>
+</div>
+
+<!-- Side Dock Tab (Right Edge) -->
+<div class="dock-tabs dock-right">
+  <button type="button" class="dock-tab" onclick="openSidePanel('right', 'panel-cctns-quick')">CCTNS Phonebook</button>
+</div>
+
+<!-- Side Drawer (Quick Lookup) -->
+<div id="side-drawer-right" class="side-drawer drawer-right drawer-phonebook">
+  <div class="drawer-header">
+    <span id="drawer-title-right">CCTNS Quick Lookup</span>
+    <button type="button" class="close-drawer" onclick="closeSidePanel()">✕</button>
+  </div>
+
+  <div id="panel-cctns-quick" class="drawer-content">
+    <h4 class="text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-2">SEARCH CONTACTS</h4>
+
+    <input
+      type="text"
+      id="quickLookupSearch"
+      oninput="renderQuickLookupList()"
+      placeholder="PNO, नाम, यूनिट या मोबाइल लिखें..."
+      class="w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-cyan-500/30 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 mb-2.5"
+    />
+
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <select
+        id="quickLookupRank"
+        onchange="renderQuickLookupList()"
+        class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+      >
+        <option value="ALL">ALL RANKS</option>
+      </select>
+
+      <select
+        id="quickLookupUnit"
+        onchange="renderQuickLookupList()"
+        class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+      >
+        <option value="ALL">ALL UNITS</option>
+      </select>
+    </div>
+
+    <div id="quickLookupMeta" class="text-[11px] text-slate-400 mb-2">डेटा लोड हो रहा है...</div>
+    <div id="quickLookupResults" class="space-y-2"></div>
+  </div>
+</div>
+
+<div id="drawer-backdrop" onclick="closeSidePanel()"></div>
+<!-- Shared Backdrop -->
+<div id="drawer-backdrop" onclick="closeSidePanel()"></div>
+
   <!-- 1. PWA SPLASH SCREEN -->
   <div id="appSplash">
     <div class="splash-logo-wrap">
@@ -1408,7 +1747,9 @@
         </div>
       </div>
   </div>
-    <!-- Circuler & SOP Section -->
+
+
+<!-- Circuler & SOP Section -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
 
       <!-- Circuler Section (Expandable Accordion) -->
@@ -1746,7 +2087,8 @@
         </div>
       </div>
     </div>
-    <!-- Software & Forms Section -->
+
+ <!-- Software & Forms Section -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
       <div class="glass-card rounded-xl p-5">
         <h3 class="text-sm font-semibold text-slate-200 mb-4">Important Softwares</h3>
@@ -1878,7 +2220,8 @@
         </div>
       </div>
     </div>
-
+<!-- Admin-only Phonebook Section (Hidden by default until Admin login) -->
+    <div id="adminPhonebookSection" class="hidden space-y-6">
     <!-- Filters (Matched to Sheet Columns: PNO, Name, Rank, Posting District, Posting Unit, Mobile Number) -->
     <div class="glass-card rounded-xl p-5 no-print">
       <div class="flex items-center justify-between mb-3">
@@ -1959,6 +2302,7 @@
         </table>
       </div>
     </div>
+</div>
   </main>
 
   <!-- Interactive PDF Preview Modal -->
@@ -2453,6 +2797,12 @@
       document.getElementById("adminModal").classList.add("hidden");
     }
 
+window.addEventListener("DOMContentLoaded", () => {
+      syncPhonebookSectionVisibility();
+      fetchLiveCloudData(false);
+      startAutoRefresh();
+    });
+
     async function verifyAdminLogin(e) {
       e.preventDefault();
       const username = document.getElementById("adminUser").value.trim();
@@ -2481,12 +2831,17 @@
             toggleBtn.textContent = "⚙️ Admin Controls";
             toggleBtn.classList.replace("bg-cyan-600", "bg-amber-600");
           }
+          syncPhonebookSectionVisibility();
           renderTable();
         } else {
+          adminCreds = null;
+          syncPhonebookSectionVisibility();
           errEl.textContent = `❌ ${data.message || "गलत Username या Password!"}`;
           errEl.classList.remove("hidden");
         }
       } catch (err) {
+        adminCreds = null;
+        syncPhonebookSectionVisibility();
         errEl.textContent = "❌ सर्वर से संपर्क नहीं हो सका। SCRIPT_URL जाँचें।";
         errEl.classList.remove("hidden");
       } finally {
@@ -2503,6 +2858,7 @@
         toggleBtn.textContent = "🔐 Admin Panel";
         toggleBtn.classList.replace("bg-amber-600", "bg-cyan-600");
       }
+      syncPhonebookSectionVisibility();
       renderTable();
     }
   </script>
@@ -3099,7 +3455,7 @@ botBubble.innerHTML = `<div class="typing-indicator"><span></span><span></span><
   init();
   animate();
 })();
-   function toggleSopSection(headerBtn) {
+function toggleSopSection(headerBtn) {
   const currentItem = headerBtn.closest(".sop-acc-item");
   const container = headerBtn.closest(".sop-accordion-list");
   if (!currentItem || !container) return;
@@ -3113,7 +3469,216 @@ botBubble.innerHTML = `<div class="typing-indicator"><span></span><span></span><
   if (!isAlreadyOpen) {
     currentItem.classList.add("active");
   }
-   }
-</script>     
+}
+function openSidePanel(side, panelId) {
+  closeSidePanel();
+
+  const drawer = document.getElementById(`side-drawer-${side}`);
+  const backdrop = document.getElementById('drawer-backdrop');
+  const titleEl = document.getElementById(`drawer-title-${side}`);
+  if (!drawer) return;
+
+  drawer.querySelectorAll('.drawer-content').forEach((el) => {
+    el.style.display = 'none';
+  });
+
+  const activeSection = document.getElementById(panelId);
+  if (activeSection) {
+    activeSection.style.display = 'block';
+    const heading = activeSection.querySelector('h4');
+    if (titleEl) {
+      titleEl.textContent = heading ? heading.textContent : 'Details';
+    }
+  }
+
+  drawer.classList.add('open');
+  if (backdrop) backdrop.classList.add('show');
+}
+
+function closeSidePanel() {
+  document.querySelectorAll('.side-drawer.open').forEach((el) => {
+    el.classList.remove('open');
+  });
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (backdrop) backdrop.classList.remove('show');
+}
+function populateQuickLookupFilters() {
+  const rankSelect = document.getElementById("quickLookupRank");
+  const unitSelect = document.getElementById("quickLookupUnit");
+  if (!rankSelect || !unitSelect || !Array.isArray(masterData)) return;
+
+  const prevRank = rankSelect.value || "ALL";
+  const prevUnit = unitSelect.value || "ALL";
+
+  const ranks = [...new Set(masterData.map((r) => String(r["Rank"] || "").trim()).filter(Boolean))].sort();
+  const units = [...new Set(masterData.map((r) => String(r["Posting Unit"] || "").trim()).filter(Boolean))].sort();
+
+  rankSelect.innerHTML =
+    `<option value="ALL">ALL RANKS</option>` +
+    ranks.map((rk) => `<option value="${escapeHtmlAttr(rk)}">${escapeHtmlText(rk)}</option>`).join("");
+  rankSelect.value = ranks.includes(prevRank) ? prevRank : "ALL";
+
+  unitSelect.innerHTML =
+    `<option value="ALL">ALL UNITS</option>` +
+    units.map((u) => `<option value="${escapeHtmlAttr(u)}">${escapeHtmlText(u)}</option>`).join("");
+  unitSelect.value = units.includes(prevUnit) ? prevUnit : "ALL";
+}
+
+function renderQuickLookupList() {
+  const container = document.getElementById("quickLookupResults");
+  const metaEl = document.getElementById("quickLookupMeta");
+  if (!container) return;
+
+  const list = Array.isArray(masterData) ? masterData : [];
+  if (!list.length) {
+    if (metaEl) metaEl.textContent = "अभी क्लाउड डेटा उपलब्ध नहीं है।";
+    container.innerHTML = `<div class="data-card text-xs text-slate-400">डेटा सिंक होने की प्रतीक्षा करें।</div>`;
+    return;
+  }
+
+  const query = (document.getElementById("quickLookupSearch")?.value || "").trim().toLowerCase();
+  const rankVal = document.getElementById("quickLookupRank")?.value || "ALL";
+  const unitVal = document.getElementById("quickLookupUnit")?.value || "ALL";
+
+  const matches = list.filter((row) => {
+    const pno = String(row["PNO"] || "").trim();
+    const name = getRowName(row);
+    const rank = String(row["Rank"] || "").trim();
+    const dist = String(row["Posting District"] || "").trim();
+    const unit = String(row["Posting Unit"] || "").trim();
+    const mobile = getRowMobile(row);
+
+    if (rankVal !== "ALL" && rank !== rankVal) return false;
+    if (unitVal !== "ALL" && unit !== unitVal) return false;
+
+    if (!query) return true;
+    return [pno, name, rank, dist, unit, mobile].some((v) => String(v).toLowerCase().includes(query));
+  });
+
+  const maxPreview = 40;
+  const shown = matches.slice(0, maxPreview);
+
+  if (metaEl) {
+    metaEl.textContent = matches.length
+      ? `${matches.length.toLocaleString()} में से ${shown.length} संपर्क दिख रहे हैं`
+      : "0 संपर्क मिले";
+  }
+
+  if (!shown.length) {
+    container.innerHTML = `<div class="data-card text-xs text-slate-400">कोई मेल खाता रिकॉर्ड नहीं मिला।</div>`;
+    return;
+  }
+
+  container.innerHTML = shown
+    .map((r) => {
+      const pno = String(r["PNO"] || "").trim();
+      const name = getRowName(r) || "N/A";
+      const rank = String(r["Rank"] || "").trim();
+      const unit = String(r["Posting Unit"] || "").trim();
+      const dist = String(r["Posting District"] || "").trim();
+      const mobile = getRowMobile(r);
+
+      const mobileAction = mobile
+        ? `<div class="flex items-center gap-1.5 mt-2">
+             <a href="tel:${escapeHtmlAttr(mobile)}" class="px-2.5 py-1 rounded bg-emerald-600/25 border border-emerald-400/40 text-emerald-300 text-xs font-mono hover:bg-emerald-600/40">
+               📞 ${escapeHtmlText(mobile)}
+             </a>
+             <button type="button" onclick="copyQuickMobile('${escapeHtmlAttr(mobile)}', this)" class="quick-copy-btn">
+               Copy
+             </button>
+           </div>`
+        : `<div class="text-[11px] text-slate-500 italic mt-1.5">मोबाइल नंबर उपलब्ध नहीं</div>`;
+
+      return `
+        <div class="data-card">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-white">${escapeHtmlText(name)}</div>
+              <div class="text-[11px] text-cyan-300 font-mono">PNO: ${escapeHtmlText(pno || "-")}</div>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${escapeHtmlText(rank || "-")}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1">
+            ${escapeHtmlText(unit || "N/A")}${dist ? " • " + escapeHtmlText(dist) : ""}
+          </div>
+          ${mobileAction}
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function copyQuickMobile(num, btnEl) {
+  if (!num || !navigator.clipboard) return;
+  navigator.clipboard.writeText(num).then(() => {
+    if (!btnEl) return;
+    const prev = btnEl.textContent;
+    btnEl.textContent = "Copied!";
+    setTimeout(() => {
+      btnEl.textContent = prev;
+    }, 1200);
+  }).catch(() => {});
+}
+
+window.openSidePanel = function openSidePanel(side, panelId) {
+  // यदि दूसरी तरफ का कोई ड्रॉअर पहले से खुला है, तो उसे बंद करें
+  document.querySelectorAll(".side-drawer.open").forEach((el) => {
+    if (el.id !== `side-drawer-${side}`) {
+      el.classList.remove("open");
+    }
+  });
+
+  const drawer = document.getElementById(`side-drawer-${side}`);
+  const backdrop = document.getElementById("drawer-backdrop");
+  const titleEl = document.getElementById(`drawer-title-${side}`);
+  if (!drawer) return;
+
+  drawer.querySelectorAll(".drawer-content").forEach((el) => {
+    el.style.display = "none";
+  });
+
+  const activeSection = document.getElementById(panelId);
+  if (activeSection) {
+    activeSection.style.display = "block";
+    const heading = activeSection.querySelector("h4");
+    if (titleEl && heading) {
+      titleEl.textContent = heading.textContent;
+    }
+  }
+
+  if (panelId === "panel-cctns-quick") {
+    if (typeof window.populateQuickLookupFilters === "function") {
+      window.populateQuickLookupFilters();
+    }
+    if (typeof window.renderQuickLookupList === "function") {
+      window.renderQuickLookupList();
+    }
+  }
+
+  drawer.classList.add("open");
+  if (backdrop) backdrop.classList.add("show");
+  document.body.classList.add("drawer-open");
+};
+
+window.closeSidePanel = function closeSidePanel() {
+  document.querySelectorAll(".side-drawer.open").forEach((el) => {
+    el.classList.remove("open");
+  });
+  const backdrop = document.getElementById("drawer-backdrop");
+  if (backdrop) backdrop.classList.remove("show");
+  document.body.classList.remove("drawer-open");
+};
+function syncPhonebookSectionVisibility() {
+      const section = document.getElementById("adminPhonebookSection");
+      if (!section) return;
+
+      const isAdmin = adminCreds !== null;
+      section.classList.toggle("hidden", !isAdmin);
+
+      if (isAdmin) {
+        renderTable();
+      }
+    }
+</script>      
 </body>
 </html>
