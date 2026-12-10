@@ -1411,9 +1411,6 @@ body.drawer-open #sidebar {
   <div id="trainingQuickResults" class="space-y-2"></div>
 </div>
 
-
-
-
   </div>
 </div>
 
@@ -1425,7 +1422,7 @@ body.drawer-open #sidebar {
 <!-- Side Drawer (Quick Lookup) -->
 <div id="side-drawer-right" class="side-drawer drawer-right drawer-phonebook">
   <div class="drawer-header">
-    <span id="drawer-title-right">SEARCH CONTACTS</span>
+    <span id="drawer-title-right">CCTNS PHONEBOOK</span>
     <button type="button" class="close-drawer" onclick="closeSidePanel()">✕</button>
   </div>
   <div id="panel-cctns-quick" class="drawer-content">
@@ -1434,7 +1431,7 @@ body.drawer-open #sidebar {
       type="text"
       id="quickLookupSearch"
       oninput="renderQuickLookupList()"
-      placeholder="PNO, नाम, यूनिट या मोबाइल लिखें..."
+      placeholder="PNO, नाम या यूनिट लिखें..."
       class="w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-cyan-500/30 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 mb-2.5"
     />
 
@@ -3825,18 +3822,10 @@ function populateTrainingDockFilters() {
   unitSelect.value = units.includes(prevUnit) ? prevUnit : "ALL";
 }
 
-async function fetchTrainingDockData(forceRefresh = false) {
+async function fetchTrainingDockData(forceRefresh = true) {
   const metaEl = document.getElementById("trainingQuickMeta");
   const resultsEl = document.getElementById("trainingQuickResults");
   if (!resultsEl) return;
-
-  const shared = getSharedTrainingSource();
-  if (!forceRefresh && shared.length > 0) {
-    trainingDockRecords = shared;
-    populateTrainingDockFilters();
-    renderTrainingDockList();
-    return;
-  }
 
   if (!forceRefresh && trainingDockRecords.length > 0) {
     populateTrainingDockFilters();
@@ -3847,25 +3836,20 @@ async function fetchTrainingDockData(forceRefresh = false) {
   if (isTrainingDockFetching) return;
   isTrainingDockFetching = true;
 
-  if (metaEl) metaEl.textContent = "डेटा लोड हो रहा है...";
-  resultsEl.innerHTML = `<div class="p-3 text-xs text-amber-300">⏳ Syncing from Cloud...</div>`;
+  if (metaEl) metaEl.textContent = "अभी क्लाउड डेटा उपलब्ध नहीं है।";
+  resultsEl.innerHTML = `<div class="data-card text-xs text-slate-400">डेटा सिंक होने की प्रतीक्षा करें।</div>`;
 
   try {
-    const url = forceRefresh
-      ? `${TRAINING_DOCK_SCRIPT_URL}?_t=${Date.now()}`
-      : TRAINING_DOCK_SCRIPT_URL;
+    const url = `${TRAINING_SHEET_SCRIPT_URL}?_t=${Date.now()}`;
     const res = await fetch(url, { redirect: "follow" });
     const data = await res.json();
 
     if (data.status === "success") {
       trainingDockRecords = Array.isArray(data.records) ? data.records : [];
-      if (Array.isArray(window.masterData) && window.masterData.length === 0) {
-        window.masterData = trainingDockRecords;
-      }
       populateTrainingDockFilters();
       renderTrainingDockList();
     } else {
-      throw new Error(data.message || "Failed to load data");
+      throw new Error(data.message || "Failed to load training data");
     }
   } catch (err) {
     if (metaEl) metaEl.textContent = "लोड करने में त्रुटि";
@@ -3874,7 +3858,6 @@ async function fetchTrainingDockData(forceRefresh = false) {
     isTrainingDockFetching = false;
   }
 }
-
 function renderTrainingDockList() {
   const metaEl = document.getElementById("trainingQuickMeta");
   const resultsEl = document.getElementById("trainingQuickResults");
@@ -3967,9 +3950,60 @@ function renderTrainingDockList() {
     })
     .join("");
 }
+// यदि CCTNS Training का Google Apps Script अलग है, तो यहाँ उसका URL डालें:
+const TRAINING_SHEET_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbxjnXQ2nh-QfdTNA5V20L2oDulgvn1XSIHlFd_kumJOozVnDHXCeTCYUfUNZ2k19fgyAg/exec";
 
+window.openSidePanel = function openSidePanel(side, panelId) {
+  document.querySelectorAll(".side-drawer.open").forEach((el) => {
+    if (el.id !== `side-drawer-${side}`) {
+      el.classList.remove("open");
+    }
+  });
+
+  const drawer = document.getElementById(`side-drawer-${side}`);
+  const backdrop = document.getElementById("drawer-backdrop");
+  const titleEl = document.getElementById(`drawer-title-${side}`);
+  if (!drawer) return;
+
+  drawer.querySelectorAll(".drawer-content").forEach((el) => {
+    el.style.display = "none";
+  });
+
+  const activeSection = document.getElementById(panelId);
+  if (activeSection) {
+    activeSection.style.display = "block";
+    const heading = activeSection.querySelector("h4");
+    if (titleEl) {
+      titleEl.textContent = heading ? heading.textContent : (side === "left" ? "CCTNS TRAINING" : "SEARCH CONTACTS");
+    }
+  }
+
+  if (panelId === "panel-left-1" && typeof window.fetchTrainingDockData === "function") {
+    window.fetchTrainingDockData(false);
+  }
+
+  if (panelId === "panel-cctns-quick") {
+    if (typeof window.populateQuickLookupFilters === "function") window.populateQuickLookupFilters();
+    if (typeof window.renderQuickLookupList === "function") window.renderQuickLookupList();
+  }
+
+  drawer.classList.add("open");
+  if (backdrop) backdrop.classList.add("show");
+  document.body.classList.add("drawer-open");
+};
+
+window.closeSidePanel = function closeSidePanel() {
+  document.querySelectorAll(".side-drawer.open").forEach((el) => {
+    el.classList.remove("open");
+  });
+  const backdrop = document.getElementById("drawer-backdrop");
+  if (backdrop) backdrop.classList.remove("show");
+  document.body.classList.remove("drawer-open");
+};
 window.fetchTrainingDockData = fetchTrainingDockData;
 window.renderTrainingDockList = renderTrainingDockList;
+
 </script>      
 </body>
 </html>
