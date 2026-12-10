@@ -1121,7 +1121,6 @@ body {
   text-align: left;
   font-size: 12.5px;
 }
-
 /* ================= DUAL SIDE DOCK & DRAWER (LEFT & RIGHT) ================= */
 .dock-tabs {
   position: fixed;
@@ -1188,8 +1187,8 @@ body {
 .side-drawer {
   position: fixed;
   top: 0;
-  width: 320px;
-  max-width: 88vw;
+  width: 360px;
+  max-width: 90vw;
   height: 100vh;
   background: rgba(15, 23, 42, 0.94);
   backdrop-filter: blur(14px);
@@ -1202,7 +1201,7 @@ body {
 }
 
 .side-drawer.drawer-left {
-  left: -350px;
+  left: -390px;
   border-right: 1px solid rgba(56, 189, 248, 0.35);
   box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.12);
   transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1212,26 +1211,17 @@ body {
   left: 0;
 }
 
-.side-drawer.drawer-right {
-  right: -350px;
+.side-drawer.drawer-right,
+.side-drawer.drawer-phonebook.drawer-right {
+  width: 360px;
+  max-width: 90vw;
+  right: -390px;
   border-left: 1px solid rgba(56, 189, 248, 0.35);
   box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.12);
   transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.side-drawer.drawer-right.open {
-  right: 0;
-}
-
-.side-drawer.drawer-phonebook {
-  width: 440px;
-  max-width: 92vw;
-}
-
-.side-drawer.drawer-phonebook.drawer-right {
-  right: -470px;
-}
-
+.side-drawer.drawer-right.open,
 .side-drawer.drawer-phonebook.drawer-right.open {
   right: 0;
 }
@@ -1352,28 +1342,77 @@ body.drawer-open #sidebar {
 
 <!-- Left Side Dock & Drawer -->
 <div class="dock-tabs dock-left">
-  <button class="dock-tab" onclick="openSidePanel('left', 'panel-left-1')">📊 CCTNS TRAINING</button>
-  <button class="dock-tab" onclick="openSidePanel('left', 'panel-left-2')">🔗 Dock 2</button>
-</div>
+  <button class="dock-tab" onclick="openSidePanel('left', 'panel-left-1')">CCTNS TRAINING</button>
+  </div>
 
 <div id="side-drawer-left" class="side-drawer drawer-left">
   <div class="drawer-header">
-    <span id="drawer-title-left">Details</span>
+    <span id="drawer-title-left">CCTNS TRAINING</span>
     <button class="close-drawer" onclick="closeSidePanel()">✕</button>
   </div>
-
   <div id="panel-left-1" class="drawer-content">
-    <h4 class="font-semibold text-cyan-300 mb-2">System Overview</h4>
-    <p class="text-xs text-slate-300">यहाँ बाएँ पैनल का डेटा रखें।</p>
-    <div class="data-card">Active Nodes: <strong>128</strong></div>
-    <div class="data-card">Status: <strong style="color:#38bdf8;">Online</strong></div>
+ <input
+    type="text"
+    id="trainingQuickSearch"
+    oninput="renderTrainingDockList()"
+    placeholder="PNO, नाम या यूनिट लिखें..."
+    class="w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-cyan-500/30 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 mb-2.5"
+  />
+
+  <div class="grid grid-cols-2 gap-2 mb-2">
+    <select
+      id="trainingQuickRank"
+      onchange="renderTrainingDockList()"
+      class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+    >
+      <option value="ALL">ALL RANKS</option>
+    </select>
+
+    <select
+      id="trainingQuickUnit"
+      onchange="renderTrainingDockList()"
+      class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+    >
+      <option value="ALL">ALL UNITS</option>
+    </select>
   </div>
 
-  <div id="panel-left-2" class="drawer-content" style="display:none;">
-    <h4 class="font-semibold text-cyan-300 mb-2">System Overview</h4>
-    <p class="text-xs text-slate-300">यहाँ बाएँ पैनल का डेटा रखें।</p>
-    <div class="data-card">Active Nodes: <strong>128</strong></div>
-    <div class="data-card">Status: <strong style="color:#38bdf8;">Online</strong></div>
+  <div class="grid grid-cols-2 gap-2 mb-3">
+    <select
+      id="trainingQuickCctnsGrade"
+      onchange="renderTrainingDockList()"
+      class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+    >
+      <option value="ALL">CCTNS: ALL</option>
+      <option value="AA">CCTNS: AA</option>
+      <option value="A">CCTNS: A</option>
+      <option value="B">CCTNS: B</option>
+      <option value="C">CCTNS: C</option>
+      <option value="PENDING">CCTNS: PENDING</option>
+      <option value="LOCKED">CCTNS: LOCKED</option>
+    </select>
+
+    <select
+      id="trainingQuickNlGrade"
+      onchange="renderTrainingDockList()"
+      class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+    >
+      <option value="ALL">NCL: ALL</option>
+      <option value="AA">NCL: AA</option>
+      <option value="A">NCL: A</option>
+      <option value="B">NCL: B</option>
+      <option value="C">NCL: C</option>
+      <option value="PENDING">NCL: PENDING</option>
+      <option value="LOCKED">NCL: LOCKED</option>
+    </select>
+  </div>
+
+  <div id="trainingQuickMeta" class="text-[11px] text-slate-400 mb-2">डेटा लोड हो रहा है...</div>
+  <div id="trainingQuickResults" class="space-y-2"></div>
+</div>
+
+
+
 
   </div>
 </div>
@@ -1386,13 +1425,11 @@ body.drawer-open #sidebar {
 <!-- Side Drawer (Quick Lookup) -->
 <div id="side-drawer-right" class="side-drawer drawer-right drawer-phonebook">
   <div class="drawer-header">
-    <span id="drawer-title-right">CCTNS Quick Lookup</span>
+    <span id="drawer-title-right">SEARCH CONTACTS</span>
     <button type="button" class="close-drawer" onclick="closeSidePanel()">✕</button>
   </div>
-
   <div id="panel-cctns-quick" class="drawer-content">
-    <h4 class="text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-2">SEARCH CONTACTS</h4>
-
+  
     <input
       type="text"
       id="quickLookupSearch"
@@ -3470,38 +3507,65 @@ function toggleSopSection(headerBtn) {
     currentItem.classList.add("active");
   }
 }
+
 function openSidePanel(side, panelId) {
   closeSidePanel();
 
   const drawer = document.getElementById(`side-drawer-${side}`);
-  const backdrop = document.getElementById('drawer-backdrop');
+  const backdrop = document.getElementById("drawer-backdrop");
   const titleEl = document.getElementById(`drawer-title-${side}`);
   if (!drawer) return;
 
-  drawer.querySelectorAll('.drawer-content').forEach((el) => {
-    el.style.display = 'none';
+  drawer.querySelectorAll(".drawer-content").forEach((el) => {
+    el.style.display = "none";
   });
 
   const activeSection = document.getElementById(panelId);
   if (activeSection) {
-    activeSection.style.display = 'block';
-    const heading = activeSection.querySelector('h4');
+    activeSection.style.display = "block";
+    const heading = activeSection.querySelector("h4");
     if (titleEl) {
-      titleEl.textContent = heading ? heading.textContent : 'Details';
+      titleEl.textContent = heading ? heading.textContent : "Details";
     }
   }
 
-  drawer.classList.add('open');
-  if (backdrop) backdrop.classList.add('show');
+  if (panelId === "panel-left-1") {
+    if (typeof window.fetchTrainingDockData === "function") {
+      window.fetchTrainingDockData();
+    } else if (typeof window.renderTrainingDockList === "function") {
+      window.renderTrainingDockList();
+    }
+  }
+
+  if (panelId === "panel-cctns-quick") {
+    if (typeof window.populateQuickLookupFilters === "function") {
+      window.populateQuickLookupFilters();
+    }
+    if (typeof window.renderQuickLookupList === "function") {
+      window.renderQuickLookupList();
+    }
+  }
+
+  drawer.classList.add("open");
+  if (backdrop) backdrop.classList.add("show");
+  document.body.classList.add("drawer-open");
 }
 
 function closeSidePanel() {
-  document.querySelectorAll('.side-drawer.open').forEach((el) => {
-    el.classList.remove('open');
+  document.querySelectorAll(".side-drawer.open").forEach((el) => {
+    el.classList.remove("open");
   });
-  const backdrop = document.getElementById('drawer-backdrop');
-  if (backdrop) backdrop.classList.remove('show');
+  const backdrop = document.getElementById("drawer-backdrop");
+  if (backdrop) backdrop.classList.remove("show");
+  document.body.classList.remove("drawer-open");
 }
+
+window.openSidePanel = openSidePanel;
+window.closeSidePanel = closeSidePanel;
+
+
+
+
 function populateQuickLookupFilters() {
   const rankSelect = document.getElementById("quickLookupRank");
   const unitSelect = document.getElementById("quickLookupUnit");
@@ -3626,7 +3690,9 @@ window.openSidePanel = function openSidePanel(side, panelId) {
     if (el.id !== `side-drawer-${side}`) {
       el.classList.remove("open");
     }
-  });
+if (panelId === "panel-left-1" && typeof fetchTrainingDockData === "function") {
+  fetchTrainingDockData();
+}  });
 
   const drawer = document.getElementById(`side-drawer-${side}`);
   const backdrop = document.getElementById("drawer-backdrop");
@@ -3679,6 +3745,231 @@ function syncPhonebookSectionVisibility() {
         renderTable();
       }
     }
+const TRAINING_DOCK_SCRIPT_URL =
+  typeof SCRIPT_URL !== "undefined"
+    ? SCRIPT_URL
+    : "https://script.google.com/macros/s/AKfycbxjnXQ2nh-QfdTNA5V20L2oDulgvn1XSIHlFd_kumJOozVnDHXCeTCYUfUNZ2k19fgyAg/exec";
+
+let trainingDockRecords = [];
+let isTrainingDockFetching = false;
+
+function getSharedTrainingSource() {
+  if (typeof masterData !== "undefined" && Array.isArray(masterData) && masterData.length > 0) {
+    return masterData;
+  }
+  if (Array.isArray(window.masterData) && window.masterData.length > 0) {
+    return window.masterData;
+  }
+  return [];
+}
+
+function getTrainingDockStatus(gradeVal, certVal) {
+  const certUpper = String(certVal || "").trim().toUpperCase();
+  const gradeUpper = String(gradeVal || "-").trim().toUpperCase();
+
+  if (certUpper === "LOCKED" || gradeUpper === "LOCKED") return "LOCKED";
+  if (
+    gradeUpper === "" ||
+    gradeUpper === "N/A" ||
+    gradeUpper === "NULL" ||
+    gradeUpper === "NONE" ||
+    gradeUpper === "-"
+  ) {
+    return "PENDING";
+  }
+  return gradeUpper;
+}
+
+function getTrainingDockGradeBadge(status) {
+  if (status === "AA") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+  if (status === "A") return "bg-blue-500/15 text-blue-300 border-blue-500/30";
+  if (status === "B") return "bg-yellow-500/15 text-yellow-300 border-yellow-500/30";
+  if (status === "C") return "bg-orange-500/15 text-orange-300 border-orange-500/30";
+  if (status === "LOCKED") return "bg-purple-500/15 text-purple-300 border-purple-500/40";
+  return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+}
+
+function escapeTrainingDockHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function populateTrainingDockFilters() {
+  const rankSelect = document.getElementById("trainingQuickRank");
+  const unitSelect = document.getElementById("trainingQuickUnit");
+  if (!rankSelect || !unitSelect) return;
+
+  const prevRank = rankSelect.value || "ALL";
+  const prevUnit = unitSelect.value || "ALL";
+
+  const ranks = [
+    ...new Set(trainingDockRecords.map((r) => String(r["Rank"] || "").trim()).filter(Boolean))
+  ].sort();
+  const units = [
+    ...new Set(trainingDockRecords.map((r) => String(r["Posting Unit"] || "").trim()).filter(Boolean))
+  ].sort();
+
+  rankSelect.innerHTML =
+    `<option value="ALL">ALL RANKS</option>` +
+    ranks.map((r) => `<option value="${escapeTrainingDockHtml(r)}">${escapeTrainingDockHtml(r)}</option>`).join("");
+
+  unitSelect.innerHTML =
+    `<option value="ALL">ALL UNITS</option>` +
+    units.map((u) => `<option value="${escapeTrainingDockHtml(u)}">${escapeTrainingDockHtml(u)}</option>`).join("");
+
+  rankSelect.value = ranks.includes(prevRank) ? prevRank : "ALL";
+  unitSelect.value = units.includes(prevUnit) ? prevUnit : "ALL";
+}
+
+async function fetchTrainingDockData(forceRefresh = false) {
+  const metaEl = document.getElementById("trainingQuickMeta");
+  const resultsEl = document.getElementById("trainingQuickResults");
+  if (!resultsEl) return;
+
+  const shared = getSharedTrainingSource();
+  if (!forceRefresh && shared.length > 0) {
+    trainingDockRecords = shared;
+    populateTrainingDockFilters();
+    renderTrainingDockList();
+    return;
+  }
+
+  if (!forceRefresh && trainingDockRecords.length > 0) {
+    populateTrainingDockFilters();
+    renderTrainingDockList();
+    return;
+  }
+
+  if (isTrainingDockFetching) return;
+  isTrainingDockFetching = true;
+
+  if (metaEl) metaEl.textContent = "डेटा लोड हो रहा है...";
+  resultsEl.innerHTML = `<div class="p-3 text-xs text-amber-300">⏳ Syncing from Cloud...</div>`;
+
+  try {
+    const url = forceRefresh
+      ? `${TRAINING_DOCK_SCRIPT_URL}?_t=${Date.now()}`
+      : TRAINING_DOCK_SCRIPT_URL;
+    const res = await fetch(url, { redirect: "follow" });
+    const data = await res.json();
+
+    if (data.status === "success") {
+      trainingDockRecords = Array.isArray(data.records) ? data.records : [];
+      if (Array.isArray(window.masterData) && window.masterData.length === 0) {
+        window.masterData = trainingDockRecords;
+      }
+      populateTrainingDockFilters();
+      renderTrainingDockList();
+    } else {
+      throw new Error(data.message || "Failed to load data");
+    }
+  } catch (err) {
+    if (metaEl) metaEl.textContent = "लोड करने में त्रुटि";
+    resultsEl.innerHTML = `<div class="p-3 text-xs text-rose-400">⚠️ ${escapeTrainingDockHtml(err.message)}</div>`;
+  } finally {
+    isTrainingDockFetching = false;
+  }
+}
+
+function renderTrainingDockList() {
+  const metaEl = document.getElementById("trainingQuickMeta");
+  const resultsEl = document.getElementById("trainingQuickResults");
+  if (!resultsEl) return;
+
+  const query = (document.getElementById("trainingQuickSearch")?.value || "").trim().toLowerCase();
+  const rank = document.getElementById("trainingQuickRank")?.value || "ALL";
+  const unit = document.getElementById("trainingQuickUnit")?.value || "ALL";
+  const cctnsGrade = document.getElementById("trainingQuickCctnsGrade")?.value || "ALL";
+  const nlGrade = document.getElementById("trainingQuickNlGrade")?.value || "ALL";
+
+  const matches = trainingDockRecords.filter((r) => {
+    const pno = String(r["PNO"] || "").trim().toLowerCase();
+    const name = String(r["Name"] || r["Nam"] || "").trim().toLowerCase();
+    const rowRank = String(r["Rank"] || "").trim();
+    const rowUnit = String(r["Posting Unit"] || "").trim();
+    const rowDist = String(r["Posting District"] || "").trim();
+
+    const matchText =
+      !query ||
+      pno.includes(query) ||
+      name.includes(query) ||
+      rowUnit.toLowerCase().includes(query) ||
+      rowDist.toLowerCase().includes(query);
+
+    const matchRank = rank === "ALL" || rowRank === rank;
+    const matchUnit = unit === "ALL" || rowUnit === unit;
+
+    const cctnsStatus = getTrainingDockStatus(r["CCTNS Best Grade"], r["CCTNS Certified"]);
+    const nlStatus = getTrainingDockStatus(r["New Laws Best Grade"], r["New Laws Certified"]);
+
+    const matchCctns = cctnsGrade === "ALL" || cctnsStatus === cctnsGrade;
+    const matchNl = nlGrade === "ALL" || nlStatus === nlGrade;
+
+    return matchText && matchRank && matchUnit && matchCctns && matchNl;
+  });
+
+  const shown = matches.slice(0, 50);
+
+  if (metaEl) {
+    metaEl.textContent = `${matches.length.toLocaleString()} records found (showing ${shown.length})`;
+  }
+
+  if (!shown.length) {
+    resultsEl.innerHTML = `<div class="p-3 text-xs text-slate-400">कोई रिकॉर्ड नहीं मिला।</div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = shown
+    .map((r, i) => {
+      const displayName = r["Name"] || r["Nam"] || "N/A";
+      const cctnsStatus = getTrainingDockStatus(r["CCTNS Best Grade"], r["CCTNS Certified"]);
+      const nlStatus = getTrainingDockStatus(r["New Laws Best Grade"], r["New Laws Certified"]);
+      const cctnsCert = escapeTrainingDockHtml(r["CCTNS Certified"] || "No");
+      const nlCert = escapeTrainingDockHtml(r["New Laws Certified"] || "No");
+
+      return `
+        <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 transition text-xs space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-[11px] text-slate-500 mr-1">${i + 1}.</span>
+              <span class="font-semibold text-white">${escapeTrainingDockHtml(displayName)}</span>
+              <span class="block text-[11px] text-slate-400">${escapeTrainingDockHtml(r["Rank"] || "")}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] text-cyan-300 shrink-0">
+              ${escapeTrainingDockHtml(r["PNO"] || "")}
+            </span>
+          </div>
+
+          <div class="text-[11px] text-slate-300">
+            ${escapeTrainingDockHtml(r["Posting Unit"] || "N/A")}
+            <span class="text-slate-500">•</span>
+            <span class="text-slate-400">${escapeTrainingDockHtml(r["Posting District"] || "")}</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
+            <div>
+              <span class="text-slate-400">CCTNS:</span>
+              <span class="px-1.5 py-0.5 rounded border font-bold ${getTrainingDockGradeBadge(cctnsStatus)}">${escapeTrainingDockHtml(cctnsStatus)}</span>
+              <span class="text-slate-500 ml-0.5">(${cctnsCert})</span>
+            </div>
+            <div>
+              <span class="text-slate-400">NCL:</span>
+              <span class="px-1.5 py-0.5 rounded border font-bold ${getTrainingDockGradeBadge(nlStatus)}">${escapeTrainingDockHtml(nlStatus)}</span>
+              <span class="text-slate-500 ml-0.5">(${nlCert})</span>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+window.fetchTrainingDockData = fetchTrainingDockData;
+window.renderTrainingDockList = renderTrainingDockList;
 </script>      
 </body>
 </html>
