@@ -978,6 +978,107 @@
   width: 100%;
   height: 100%;
 }
+    /* ================= SOP ACCORDION STYLES ================= */
+.sop-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sop-acc-item {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sop-acc-item.active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+}
+
+.sop-acc-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(15, 23, 42, 0.9));
+  color: #e0f2fe;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sop-acc-header:hover {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.45), rgba(15, 23, 42, 0.95));
+  color: #ffffff;
+}
+
+.sop-acc-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sop-acc-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.sop-acc-chevron {
+  width: 16px;
+  height: 16px;
+  color: #38bdf8;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.sop-acc-item.active .sop-acc-chevron {
+  transform: rotate(180deg);
+}
+
+/* Smooth Expand / Collapse Grid Trick */
+.sop-acc-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sop-acc-item.active .sop-acc-collapse {
+  grid-template-rows: 1fr;
+}
+
+.sop-acc-inner {
+  overflow: hidden;
+}
+
+.sop-sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgba(56, 189, 248, 0.15);
+  background: rgba(11, 17, 32, 0.65);
+}
+
+.sop-sub-list li a {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 12.5px;
+}
   </style><link rel="icon" type="image/png" href="./icon-192.png">
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1307,6 +1408,344 @@
         </div>
       </div>
   </div>
+    <!-- Circuler & SOP Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
+
+      <!-- Circuler Section (Expandable Accordion) -->
+      <div class="glass-card rounded-xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-semibold text-slate-200">Important Circulers</h3>
+          <span class="text-[11px] text-cyan-400">Section पर टैप करें</span>
+        </div>
+
+        <div class="sop-accordion-list" id="circularAccordion">
+
+          <!-- Section 1 -->
+          <div class="sop-acc-item">
+            <button type="button" class="sop-acc-header" onclick="toggleSopSection(this)">
+              <span class="sop-acc-title-wrap">
+                <span>📂 Section 1 : CCTNS Circulers</span>
+                <span class="sop-acc-badge">2 Items</span>
+              </span>
+              <svg class="sop-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="sop-acc-collapse">
+              <div class="sop-acc-inner">
+                <ul class="sop-sub-list">
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://uppolice.gov.in/site/writereaddata/siteContent/cctns/cctns%202025/202511231307432765CEIR.pdf"
+                       data-doc-title="Yaksh SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>1. CEIR पोर्टल पर प्रतिदिन Login किये जाने एवं अधिकतम Mobiles की Recovery करने के सम्बन्ध में।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://uppolice.gov.in/site/writereaddata/siteContent/cctns/cctns%202025/202511231312174622eSakshya.pdf"
+                       data-doc-title="CCTNS SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>2. ई-साक्ष्य मोबाइल ऐप के पर्यवेक्षण हेतु उपलब्ध डैशबोर्ड का प्रतिदिन अवलोकन करते हुये SID Creation एवं SID की FIR से Linking किये जाने की समीक्षा करने विषयक ।</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2 -->
+          <div class="sop-acc-item">
+            <button type="button" class="sop-acc-header" onclick="toggleSopSection(this)">
+              <span class="sop-acc-title-wrap">
+                <span>📂 Section 2 : YAKSH Circulers</span>
+                <span class="sop-acc-badge">13 Items</span>
+              </span>
+              <svg class="sop-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="sop-acc-collapse">
+              <div class="sop-acc-inner">
+                <ul class="sop-sub-list">
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/de1d28870ef24451.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>1. Yaksh ऐप के प्रभावी क्रियान्वयन हेतु SOP व आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/a215c96bd46c4bd3.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>2. Yaksh ऐप के प्रारम्भिक कार्यों के सम्पादन हेतु आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/63fe48e9d92749df.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>3. Yaksh ऐप के अन्तर्गत थाना का वर्गीकरण, कर्मी सत्यापन, गाँव / मोहल्ला का सत्यापन, हल्का / चौकी सत्यापन, बीट सत्यापन सम्बन्धी आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/cd1b595ef8a148c4.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>4. Yaksh ऐप के अन्तर्गत अपराधियों के सत्यापन की कार्यवाही सम्बन्धी आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/efbcd54b3fcd4775.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>5. Yaksh ऐप के अन्तर्गत हिस्ट्रीशीटर अपराधियों के सत्यापन की कार्यवाही सम्बन्धी आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/38344194200d45bc.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>6. Yaksh ऐप के अन्तर्गत जीआरपी थाना स्तर से की जाने वाली कार्यवाही सम्बन्धी आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/f486e55361064ee8.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>7. Yaksh ऐप के अन्तर्गत बीट कर्मी द्वारा की जाने वाली अपराधी सत्यापन की प्रक्रिया सम्बन्धी आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/adcab36428f4442c.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>8. Yaksh ऐप के अन्तर्गत 21 अपराध श्रेणियों से सम्बन्धित अपराधियों की डाटा फीडिंग के सम्बन्ध में आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/52a236b38f44402b.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>9. Yaksh ऐप के अन्तर्गत पर्यवेक्षण अधिकारियों को यक्ष ऐप में दिये जाने वाले features सम्बन्धी आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/f910f1a8126f4b3a.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>10. यक्ष / Yaksh ऐप के अन्तर्गत चौकी / हल्का इंचार्ज एवं थाना प्रभारी द्वारा बीट सूचना पर की गयी कार्यवाही अपडेट करने की प्रक्रिया सम्बन्धी आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/c61c699ccfd045f6.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>11. यक्ष ऐप के डाटाबेस में उपलब्ध कतिपय अपराधियों की नामजदगी विवेचना के दौरान गलत पाये जाने या कुछ अभियुक्तों को मा0 न्यायालय द्वारा विचारण के उपरान्त दोषमुक्त कर दिया गया हो, ऐसे अपराधियों की निगरानी/सत्यापन के सम्बन्ध में आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/dc4a967a8c984b50.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>12. यक्ष ऐप के अन्तर्गत Broadcast एवं SOS सुविधा सम्बन्धी आवश्यक दिशा निर्देश।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://yaksh.ai/media/docs/dfe056757ba54171.pdf"
+                       data-doc-title="NCRP SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>13. यक्ष ऐप के अन्तर्गत थाना स्तर पर Missing Person Record को गाँव / मोहल्ला allot करने की प्रक्रिया।</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3 -->
+          <div class="sop-acc-item">
+            <button type="button" class="sop-acc-header" onclick="toggleSopSection(this)">
+              <span class="sop-acc-title-wrap">
+                <span>📂 Section 3 : CYBER Circulers</span>
+                <span class="sop-acc-badge">2 Items</span>
+              </span>
+              <svg class="sop-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="sop-acc-collapse">
+              <div class="sop-acc-inner">
+                <ul class="sop-sub-list">
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="./Yaksh SOP - Circular No. 1.pdf"
+                       data-doc-title="e-Sakshya SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>1. घटनास्थल की वीडियोग्राफी एवं e-Sakshya अपलोड करने की प्रक्रिया।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="./Yaksh SOP - Circular No. 1.pdf"
+                       data-doc-title="ICJS SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>2. ICJS एवं e-Prosecution डेटा सिंक करने हेतु दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SOP Section (Expandable Accordion) -->
+      <div class="glass-card rounded-xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-semibold text-slate-200">Important SOPs</h3>
+          <span class="text-[11px] text-cyan-400">Section पर टैप करें</span>
+        </div>
+
+        <div class="sop-accordion-list" id="sopAccordion">
+
+          <!-- Section 1 -->
+          <div class="sop-acc-item">
+            <button type="button" class="sop-acc-header" onclick="toggleSopSection(this)">
+              <span class="sop-acc-title-wrap">
+                <span>📂 Section 1 : CCTNS Portal SOP</span>
+                <span class="sop-acc-badge">2 Items</span>
+              </span>
+              <svg class="sop-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="sop-acc-collapse">
+              <div class="sop-acc-inner">
+                <ul class="sop-sub-list">
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://ts.uppolice.gov.in/CCTNS-Training/pdf/gd.pdf"
+                       data-doc-title="Yaksh SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>1. सीसीटीएनएस मे जनरल डायरी जोडना।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="https://ts.uppolice.gov.in/CCTNS-Training/pdf/gd.pdf"
+                       data-doc-title="CCTNS SOP - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>2. सीसीटीएनएस मे प्रथम सूचना रिपोर्ट का पंजीकरण करना।</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2 -->
+          <div class="sop-acc-item">
+            <button type="button" class="sop-acc-header" onclick="toggleSopSection(this)">
+              <span class="sop-acc-title-wrap">
+                <span>📂 Section 2 : YAKSH Portal SOP</span>
+                <span class="sop-acc-badge">13 Items</span>
+              </span>
+              <svg class="sop-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="sop-acc-collapse">
+              <div class="sop-acc-inner">
+                <ul class="sop-sub-list">
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="./Yaksh SOP - Circular No. 1.pdf"
+                       data-doc-title="Yaksh SOP Circular 1 - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>1. Yaksh ऐप के प्रभावी क्रियान्वयन हेतु SOP व आवश्यक दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                  </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3 -->
+          <div class="sop-acc-item">
+            <button type="button" class="sop-acc-header" onclick="toggleSopSection(this)">
+              <span class="sop-acc-title-wrap">
+                <span>📂 Section 3 : CYBER Portal SOP</span>
+                <span class="sop-acc-badge">2 Items</span>
+              </span>
+              <svg class="sop-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="sop-acc-collapse">
+              <div class="sop-acc-inner">
+                <ul class="sop-sub-list">
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="./Yaksh SOP - Circular No. 1.pdf"
+                       data-doc-title="Cyber SOP 1 - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>1. साइबर अपराध शिकायतों के त्वरित पंजीकरण एवं होल्ड/रिफंड प्रक्रिया हेतु SOP।</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)"
+                       data-pdf-url="./Yaksh SOP - Circular No. 1.pdf"
+                       data-doc-title="Cyber SOP 2 - Preview"
+                       onclick="openPdfPreviewModal(this)"
+                       class="rahul-tool-btn">
+                      <span>2. NCRP एवं समन्वय पोर्टल पर समन्वय व कार्रवाई हेतु दिशा-निर्देश।</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <!-- Software & Forms Section -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
       <div class="glass-card rounded-xl p-5">
@@ -2660,6 +3099,21 @@ botBubble.innerHTML = `<div class="typing-indicator"><span></span><span></span><
   init();
   animate();
 })();
-</script>      
+   function toggleSopSection(headerBtn) {
+  const currentItem = headerBtn.closest(".sop-acc-item");
+  const container = headerBtn.closest(".sop-accordion-list");
+  if (!currentItem || !container) return;
+
+  const isAlreadyOpen = currentItem.classList.contains("active");
+
+  container.querySelectorAll(".sop-acc-item.active").forEach((item) => {
+    item.classList.remove("active");
+  });
+
+  if (!isAlreadyOpen) {
+    currentItem.classList.add("active");
+  }
+   }
+</script>     
 </body>
 </html>
