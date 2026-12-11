@@ -3759,10 +3759,12 @@ window.closeSidePanel = closeSidePanel;
           <div class="data-card">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="text-xs font-semibold text-white">${esc(name)}</div>
-                <div class="text-[11px] text-cyan-300 font-mono">PNO: ${esc(pno || "-")}</div>
+                <span class="font-semibold text-white">${esc(name)}</span>
+                <span class="block text-[11px] text-slate-400">${esc(rank)}</span>
               </div>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${esc(rank || "-")}</span>
+              <span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] text-cyan-300 shrink-0">
+                ${esc(pno)}
+              </span>
             </div>
             <div class="text-[11px] text-slate-400 mt-1">
              POSTING UNIT: ${esc(unit || "N/A")}
@@ -3922,7 +3924,6 @@ window.closeSidePanel = closeSidePanel;
                 ${esc(pno)}
               </span>
             </div>
-
             <div class="text-[11px] text-slate-300">
               <span class="text-slate-400">POSTING UNIT:</span> ${esc(unitVal)} 
               ${mobileVal ? `<span class="text-slate-500 mx-1"></span>` : ""}
@@ -3958,7 +3959,7 @@ window.closeSidePanel = closeSidePanel;
     }).catch(() => {});
   };
 
-  window.openSidePanel = function (side, panelId) {
+window.openSidePanel = function (side, panelId) {
     document.querySelectorAll(".side-drawer.open").forEach((el) => {
       if (el.id !== `side-drawer-${side}`) {
         el.classList.remove("open");
@@ -3982,11 +3983,33 @@ window.closeSidePanel = closeSidePanel;
       }
     }
 
+    // 1. CCTNS Training पैनल खुलने पर फ़िल्टर रीसेट करें
     if (panelId === "panel-left-1") {
+      const searchEl = document.getElementById("trainingQuickSearch");
+      const rankEl = document.getElementById("trainingQuickRank");
+      const unitEl = document.getElementById("trainingQuickUnit");
+      const cctnsGradeEl = document.getElementById("trainingQuickCctnsGrade");
+      const nlGradeEl = document.getElementById("trainingQuickNlGrade");
+
+      if (searchEl) searchEl.value = "";
+      if (rankEl) rankEl.value = "ALL";
+      if (unitEl) unitEl.value = "ALL";
+      if (cctnsGradeEl) cctnsGradeEl.value = "ALL";
+      if (nlGradeEl) nlGradeEl.value = "ALL";
+
       fetchTrainingDockData(false);
     }
 
+    // 2. CCTNS Phonebook पैनल खुलने पर फ़िल्टर रीसेट करें
     if (panelId === "panel-cctns-quick") {
+      const searchEl = document.getElementById("quickLookupSearch");
+      const rankEl = document.getElementById("quickLookupRank");
+      const unitEl = document.getElementById("quickLookupUnit");
+
+      if (searchEl) searchEl.value = "";
+      if (rankEl) rankEl.value = "ALL";
+      if (unitEl) unitEl.value = "ALL";
+
       populateQuickLookupFilters();
       renderQuickLookupList();
     }
@@ -4001,6 +4024,41 @@ window.closeSidePanel = closeSidePanel;
   window.populateTrainingDockFilters = populateTrainingDockFilters;
   window.fetchTrainingDockData = fetchTrainingDockData;
   window.renderTrainingDockList = renderTrainingDockList;
+// 1. Training Dock के फ़िल्टर रीसेट करने के लिए
+  function resetTrainingDockFilters() {
+    const searchEl = document.getElementById("trainingQuickSearch");
+    const rankEl = document.getElementById("trainingQuickRank");
+    const unitEl = document.getElementById("trainingQuickUnit");
+    const cctnsGradeEl = document.getElementById("trainingQuickCctnsGrade");
+    const nlGradeEl = document.getElementById("trainingQuickNlGrade");
+
+    if (searchEl) searchEl.value = "";
+    if (rankEl) rankEl.value = "ALL";
+    if (unitEl) unitEl.value = "ALL";
+    if (cctnsGradeEl) cctnsGradeEl.value = "ALL";
+    if (nlGradeEl) nlGradeEl.value = "ALL";
+
+    populateTrainingDockFilters();
+    renderTrainingDockList();
+  }
+
+  // 2. Phonebook (Quick Lookup) Dock के फ़िल्टर रीसेट करने के लिए
+  function resetQuickLookupFilters() {
+    const searchEl = document.getElementById("quickLookupSearch");
+    const rankEl = document.getElementById("quickLookupRank");
+    const unitEl = document.getElementById("quickLookupUnit");
+
+    if (searchEl) searchEl.value = "";
+    if (rankEl) rankEl.value = "ALL";
+    if (unitEl) unitEl.value = "ALL";
+
+    populateQuickLookupFilters();
+    renderQuickLookupList();
+  }
+
+  // दोनों को ग्लोबल (window) पर उपलब्ध कराएं ताकि HTML बटन से कॉल हो सकें
+  window.resetTrainingDockFilters = resetTrainingDockFilters;
+  window.resetQuickLookupFilters = resetQuickLookupFilters;
 })();
 
 </script>      
