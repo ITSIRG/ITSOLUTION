@@ -1355,6 +1355,87 @@ body.drawer-open #sidebar {
   }
 }
 
+/* INDIAN IPTV*/
+
+   .wrap { max-width: 1000px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 14px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    input, button, select {
+      background: #161d2b;
+      color: #e6edf3;
+      border: 1px solid #2a354b;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+    }
+    input { flex: 1 1 280px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 8px;
+      border: 1px solid #263044;
+    }
+    .meta {
+      margin-top: 2px;
+      font-size: 0.85rem;
+      color: #9fb0c8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .playlist {
+      background: #121824;
+      border: 1px solid #242e42;
+      border-radius: 8px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .channel {
+      padding: 10px 12px;
+      border-bottom: 1px solid #1d2638;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .channel:hover { background: #192234; }
+    .channel.active { background: #1d3254; }
+    .channel-name { font-size: 0.9rem; font-weight: 500; }
+    .channel-group { font-size: 0.75rem; color: #8fa2bd; }
+    .vlc-link {
+      font-size: 0.78rem;
+      color: #ffa657;
+      text-decoration: none;
+      border: 1px solid #5c3b1e;
+      padding: 3px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .vlc-link:hover { background: #2d1e11; }
+    .note {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: #8b9bb4;
+      line-height: 1.45;
+    }
+    code { color: #79c0ff; }
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png">
 </head>
@@ -1586,29 +1667,13 @@ body.drawer-open #sidebar {
   <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 space-y-6">
 <!-- Video Section -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch no-print">
-  
-  <!-- Left Card: Video Player + Latest Course Ticker -->
-  <div class="glass-card rounded-xl p-5 min-w-0 h-full flex flex-col justify-between">
-    
+  <!-- Left Card: Video Player -->
+  <div class="glass-card rounded-xl p-5 min-w-0 h-full flex flex-col justify-between"> 
     <!-- Video Player -->
-    <div class="yt-detached-player w-full">
-      <div id="mediaStage" class="w-full h-full">
-        <div id="ytMainPlayer"></div>
-        <iframe
-          id="portalFrame"
-          class="hidden"
-          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-        <video
-          id="mp4Player"
-          class="hidden"
-          controls
-          playsinline
-        ></video>
-      </div>
-    </div>
-
+        <video id="video" controls playsinline></video>
+        <div class="meta">
+          <span id="status">Loding Please Wait..</span>
+          <a id="openVlcCurrent" class="vlc-link" href="#" target="_blank" rel="noopener"></a>
     <!-- Right-to-Left Moving Latest Weekly Course Ticker -->
     <div id="latestCourseTickerBar" class="glass-card rounded-xl px-4 py-2.5 mt-4 border border-cyan-400/30 flex items-center gap-3 overflow-hidden no-print">
       <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
@@ -1620,20 +1685,17 @@ body.drawer-open #sidebar {
         </div>
       </div>
     </div>
-
   </div>
-
-  <!-- Right Card: Playlist Section -->
+ </div>
+<!-- Right Card: Playlist Section -->
   <div class="glass-card rounded-xl p-6 min-w-0 h-full flex flex-col">
-    <div class="yt-detached-playlist flex-1">
-      <div class="yt-pl-header">
-        <span>Playlist</span>
-        <span id="ytPlCount">0 Tracks</span>
-      </div>
-      <div id="ytDetachedList" class="yt-pl-scroll"></div>
+<div class="controls">
+      <input id="searchInput" type="text" placeholder="Search Channel..." />
     </div>
-  </div>
+ <div class="playlist" id="playlist"></div>
+ </div>
 </div>
+
     <!-- Important Links -->
     <div class="glass-card rounded-xl p-5 no-print">
       <h3 class="text-sm font-semibold text-slate-200 mb-4">Important Links</h3>
@@ -4095,8 +4157,8 @@ window.openSidePanel = function (side, panelId) {
 
   document.addEventListener("DOMContentLoaded", () => {
     const weeklyCourses = [
-      "🔥 इस सप्ताह का कोर्स: Advanced JavaScript & DOM Manipulation",
-      "🎯 अगला लाइव सेशन: शनिवार शाम 7:00 बजे"
+      "किसी भी चैनल को Playकरने के लिए उसको Select करें।",
+      "किसी भी चैनल को Search करने के लिए Searchbar का प्रयोग करें"
     ];
 
     updateWeeklyCourseTicker(weeklyCourses);
@@ -4132,44 +4194,199 @@ window.openSidePanel = function (side, panelId) {
 </style>
 
 <script>
-  (function () {
-    const cursor = document.getElementById('robotCursor');
-    if (!cursor) return;
-    let hideTimeout;
+    const PLAYLIST_FILE = "https://shobbdlko.github.io/INDIANIPTV/playlist.m3u";
+    const ONLY_INDIA_FILTER = true;
+    const PREFERRED_START_INDEX = 11;
 
-    function moveCursor(x, y) {
-      cursor.style.opacity = '1';
-      cursor.style.left = x + 'px';
-      cursor.style.top = y + 'px';
+    const video = document.getElementById("video");
+    const playlistEl = document.getElementById("playlist");
+    const statusEl = document.getElementById("status");
+    const searchInput = document.getElementById("searchInput");
+    const openVlcCurrent = document.getElementById("openVlcCurrent");
+
+    let hls = null;
+    let channels = [];
+    let selectedIndex = -1;
+
+    const INDIA_KEYWORDS = [
+      "india"
+    ];
+
+    const FALLBACK_M3U = `#EXTM3U
+#EXTINF:-1 tvg-country="IN" group-title="India" tvg-name="DD India",DD India
+./dd_india.mp4`;
+
+    function isIndiaChannel(ch) {
+      if (!ONLY_INDIA_FILTER) return true;
+
+      const text = `${ch.country || ""} ${ch.group || ""} ${ch.name || ""} ${ch.url || ""}`.toLowerCase();
+      if (/\b(in|ind)\b/i.test(ch.country || "") || /\b(in|ind)\b/i.test(ch.group || "")) {
+        return true;
+      }
+      return INDIA_KEYWORDS.some((kw) => text.includes(kw));
     }
 
-    document.addEventListener('mousemove', (e) => {
-      moveCursor(e.clientX, e.clientY);
-    });
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const parsed = [];
+      let pending = null;
 
-    document.addEventListener('mousedown', () => cursor.classList.add('active-tap'));
-    document.addEventListener('mouseup', () => cursor.classList.remove('active-tap'));
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
 
-    document.addEventListener('touchstart', (e) => {
-      clearTimeout(hideTimeout);
-      const touch = e.touches[0];
-      moveCursor(touch.clientX, touch.clientY);
-      cursor.classList.add('active-tap');
-    }, { passive: true });
+        if (line.startsWith("#EXTINF:")) {
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          const countryMatch = line.match(/tvg-country="([^"]*)"/i);
+          const commaIdx = line.lastIndexOf(",");
+          const title = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "Channel";
+          pending = {
+            name: title || "Channel",
+            group: groupMatch ? groupMatch[1] : "India",
+            country: countryMatch ? countryMatch[1] : "",
+            url: ""
+          };
+        } else if (!line.startsWith("#")) {
+          if (pending) {
+            pending.url = line;
+            parsed.push(pending);
+            pending = null;
+          } else {
+            parsed.push({ name: line, group: "India", country: "", url: line });
+          }
+        }
+      }
 
-    document.addEventListener('touchmove', (e) => {
-      clearTimeout(hideTimeout);
-      const touch = e.touches[0];
-      moveCursor(touch.clientX, touch.clientY);
-    }, { passive: true });
+      return parsed.filter(isIndiaChannel);
+    }
 
-    document.addEventListener('touchend', () => {
-      cursor.classList.remove('active-tap');
-      hideTimeout = setTimeout(() => {
-        cursor.style.opacity = '0';
-      }, 800);
-    }, { passive: true });
-  })();
-</script>
+    function tryStartPlayback(channelName) {
+      const promise = video.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(() => {
+          video.muted = true;
+          video.play().catch(() => {
+            statusEl.textContent = `Autoplay रुका — "${channelName}" के लिए प्लेयर पर क्लिक करें या VLC उपयोग करें।`;
+          });
+        });
+      }
+    }
+
+    function playChannelByIndex(index) {
+      if (!Array.isArray(channels) || channels.length === 0) return;
+
+      const safeIndex = (index >= 0 && index < channels.length) ? index : 0;
+      selectedIndex = safeIndex;
+      const channel = channels[selectedIndex];
+      const url = channel.url.trim();
+
+      openVlcCurrent.href = url;
+      openVlcCurrent.textContent = `VLC : ${channel.name}`;
+
+      document.querySelectorAll(".channel").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.index) === selectedIndex);
+      });
+
+      statusEl.textContent = `Playing: ${channel.name}`;
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+        hls = new window.Hls();
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          tryStartPlayback(channel.name);
+        });
+        hls.on(window.Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            statusEl.textContent = `HLS error (${data.type}). Try opening in VLC.`;
+          }
+        });
+      } else {
+        video.src = url;
+        tryStartPlayback(channel.name);
+      }
+    }
+
+    function renderPlaylist(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      playlistEl.innerHTML = "";
+
+      const filtered = channels
+        .map((ch, idx) => ({ ch, idx }))
+        .filter(({ ch }) =>
+          !q || ch.name.toLowerCase().includes(q) || ch.group.toLowerCase().includes(q)
+        );
+
+      if (!filtered.length) {
+        playlistEl.innerHTML = `<div class="channel"><span class="channel-name">Channel Not Found</span></div>`;
+        return;
+      }
+
+      filtered.forEach(({ ch, idx }) => {
+        const row = document.createElement("div");
+        row.className = "channel" + (idx === selectedIndex ? " active" : "");
+        row.dataset.index = String(idx);
+        row.innerHTML = `
+          <div>
+            <div class="channel-name">${escapeHtml(ch.name)}</div>
+            <div class="channel-group">${escapeHtml(ch.group)}</div>
+          </div>
+          <a class="vlc-link" href="${escapeAttr(ch.url)}" target="_blank" rel="noopener" title="Copy or open stream URL for VLC">Stream</a>
+        `;
+        row.querySelector(".vlc-link").addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+        row.addEventListener("click", () => playChannelByIndex(idx));
+        playlistEl.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    async function loadDefaultPlaylist() {
+      statusEl.textContent = "Loading Please Wait...";
+      try {
+        const res = await fetch(PLAYLIST_FILE, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        channels = parseM3U(text);
+        renderPlaylist(searchInput.value);
+
+        if (channels.length > 0) {
+          playChannelByIndex(PREFERRED_START_INDEX);
+        } else {
+          statusEl.textContent = "कोई Indian चैनल नहीं मिला";
+        }
+      } catch (err) {
+        channels = parseM3U(FALLBACK_M3U);
+        renderPlaylist(searchInput.value);
+        if (channels.length > 0) {
+          playChannelByIndex(0);
+          statusEl.textContent = `ऑफ़लाइन फ़ॉलबैक लोड हुआ (${err.message}) — लोकल सर्वर या GitHub Pages पर playlist.m3u सीधे पढ़ी जाएगी।`;
+        } else {
+          statusEl.textContent = `playlist.m3u लोड नहीं हो सकी (${err.message}).`;
+        }
+      }
+    }
+
+    searchInput.addEventListener("input", () => renderPlaylist(searchInput.value));
+
+    loadDefaultPlaylist();
+  </script>
 </body>
 </html>
