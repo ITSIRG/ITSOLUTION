@@ -1364,10 +1364,12 @@ body.drawer-open #sidebar {
 
 /* INDIAN IPTV - Interactive Glass Theme */
 /* Smart TV Screen Styling */
+
 .controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -1399,7 +1401,14 @@ body.drawer-open #sidebar {
 }
 
 .controls input {
-  flex: 1 1 280px;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.controls button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .controls input::placeholder {
@@ -1410,6 +1419,18 @@ body.drawer-open #sidebar {
   transform: scale(0.97);
 }
 
+@media (max-width: 480px) {
+  .controls {
+    gap: 6px;
+  }
+
+  .controls input,
+  .controls button,
+  .controls select {
+    padding: 9px 11px;
+    font-size: 0.85rem;
+  }
+}
 .meta {
   margin-top: 10px;
   font-size: 0.85rem;
