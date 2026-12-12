@@ -4157,18 +4157,22 @@ window.openSidePanel = function (side, panelId) {
 
   document.addEventListener("DOMContentLoaded", () => {
     const weeklyCourses = [
-      "किसी भी चैनल को Playकरने के लिए उसको Select करें।",
+      "किसी भी चैनल को Play करने के लिए उसको Select करें।",
       "किसी भी चैनल को Search करने के लिए Searchbar का प्रयोग करें"
     ];
 
     updateWeeklyCourseTicker(weeklyCourses);
   });
 </script>
-<img id="robotCursor" src="./robo-hand.png" alt="" onerror="this.style.display='none'" />
+<img
+  id="robotCursor"
+  src="https://itsirg.github.io/ITSOLUTION/robo-hand.png"
+  alt="Robo Hand Cursor"
+/>
 
 <style>
   @media (pointer: fine) {
-    body, a, button {
+    *, *::before, *::after {
       cursor: none !important;
     }
   }
@@ -4177,22 +4181,92 @@ window.openSidePanel = function (side, panelId) {
     position: fixed;
     top: 0;
     left: 0;
-    width: 70px;
-    height: auto;
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
     pointer-events: none;
-    z-index: 99999;
+    z-index: 2147483647;
     opacity: 0;
-    transform: translate(-20px, -4px);
-    transition: opacity 0.2s ease, transform 0.08s ease-out;
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
+    will-change: transform, opacity;
+    transition: opacity 0.15s ease;
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
   }
 
   #robotCursor.active-tap {
-    transform: translate(-20px, -4px) scale(0.9) rotate(-8deg);
-    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.9));
+    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95));
   }
 </style>
 
+<script>
+  (function () {
+    const roboCursor = document.getElementById("robotCursor");
+    if (!roboCursor) return;
+
+    const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+    if (!isFinePointer) {
+      roboCursor.style.display = "none";
+      return;
+    }
+
+    const fallbackSvg =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+          <path d="M22 34V14a4 4 0 0 1 8 0v16M30 28V10a4 4 0 0 1 8 0v20M38 30V14a4 4 0 0 1 8 0v20M46 34V20a4 4 0 0 1 8 0v18c0 11-7 18-18 18h-4c-9 0-16-6-18-15l-4-9a3.5 3.5 0 0 1 6.2-3.2L22 34z" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="34" cy="41" r="3" fill="#38bdf8"/>
+        </svg>`
+      );
+
+    roboCursor.addEventListener("error", function onImgError() {
+      roboCursor.removeEventListener("error", onImgError);
+      roboCursor.src = fallbackSvg;
+    });
+
+    let mouseX = -100;
+    let mouseY = -100;
+    let isPressed = false;
+    let rafId = null;
+
+    function renderCursor() {
+      rafId = null;
+      const tapTransform = isPressed ? " scale(0.9) rotate(-8deg)" : "";
+      roboCursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-18px, -4px)${tapTransform}`;
+    }
+
+    function scheduleRender() {
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderCursor);
+      }
+    }
+
+    document.addEventListener(
+      "mousemove",
+      (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        roboCursor.style.opacity = "1";
+        scheduleRender();
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("mousedown", () => {
+      isPressed = true;
+      roboCursor.classList.add("active-tap");
+      scheduleRender();
+    });
+
+    document.addEventListener("mouseup", () => {
+      isPressed = false;
+      roboCursor.classList.remove("active-tap");
+      scheduleRender();
+    });
+
+    document.addEventListener("mouseleave", () => {
+      roboCursor.style.opacity = "0";
+    });
+  })();
+</script>
 <script>
     const PLAYLIST_FILE = "https://shobbdlko.github.io/INDIANIPTV/playlist.m3u";
     const ONLY_INDIA_FILTER = true;
@@ -4387,6 +4461,7 @@ window.openSidePanel = function (side, panelId) {
     searchInput.addEventListener("input", () => renderPlaylist(searchInput.value));
 
     loadDefaultPlaylist();
+
   </script>
 </body>
 </html>
