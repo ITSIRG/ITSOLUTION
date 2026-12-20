@@ -1872,43 +1872,40 @@ body.drawer-open #sidebar {
   </section>
   
 <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 space-y-6">
-<!-- Video Section -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch no-print">
-  <!-- Left Card: Video Player -->
-  <div class="glass-card rounded-xl p-5 min-w-0 h-full flex flex-col justify-between"> 
-    <!-- Video Player -->
-        <div class="tv-screen-wrap">
-  <span class="tv-live-badge">LIVE TV</span>
-  <video id="video" controls playsinline></video>
-</div>
-     <div class="meta">
-          <span id="status">Loading Please Wait...</span>
-          <!-- openVlcCurrent लिंक हटा दिया गया है -->
-          <!-- Right-to-Left Moving Latest Weekly Course Ticker -->
-    <div id="latestCourseTickerBar" class="glass-card rounded-xl px-4 py-2.5 mt-4 border border-cyan-400/30 flex items-center gap-3 overflow-hidden no-print">
-      <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-        HIGHLIGHTS:
-      </span>
-      <div class="marquee-wrapper flex-1 overflow-hidden relative">
-        <div id="latestCourseMarqueeText" class="marquee-track text-xs md:text-sm font-semibold text-emerald-300">
-          Loading...
-        </div>
+<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 space-y-6">
+
+  <!-- Multi-Source Video & Playlist Section (YouTube / MP4 / Drive / Portal) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch no-print">
+
+    <!-- Left Card: Video Player Box -->
+    <div class="glass-card rounded-xl p-5 min-w-0 flex flex-col justify-between">
+      <div id="mediaStage" class="yt-detached-player">
+        <!-- YouTube Player Container -->
+        <div id="ytMainPlayer"></div>
+
+        <!-- Direct MP4 Video Player -->
+        <video id="mp4Player" controls playsinline class="hidden w-full h-full object-cover"></video>
+
+        <!-- Other Portals / Google Drive Preview Iframe -->
+        <iframe id="portalFrame" class="hidden w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+
+        <!-- Mute / Unmute Button -->
+        <button type="button" id="ytDetachedSoundBtn" class="yt-mini-sound-btn" onclick="toggleDetachedSound()" title="Mute / Unmute"></button>
       </div>
     </div>
-  </div>
- </div>
-<!-- Right Card: Playlist Section -->
-  <div class="glass-card rounded-xl p-6 min-w-0 h-full flex flex-col">
-<div class="controls">
-  <input id="iptvSearchInput" type="text" placeholder="Search Channel..." autocomplete="off" />
-  <button type="button" id="resetChannelBtn" class="iptv-reset-btn" title="Search Reset करें">
-    ↺ Reset
-  </button>
-</div> <div class="playlist" id="playlist"></div>
- </div>
-</div>
 
+    <!-- Right Card: Playlist Section -->
+    <div class="glass-card rounded-xl p-5 min-w-0 h-full flex flex-col">
+      <div class="yt-detached-playlist flex flex-col h-full">
+        <div class="yt-pl-header">
+          <span>📺 Video Playlist</span>
+          <span id="ytPlCount">0 Tracks</span>
+        </div>
+        <div id="ytDetachedList" class="yt-pl-scroll"></div>
+      </div>
+    </div>
+
+  </div>
     <!-- Important Links -->
     <div class="glass-card rounded-xl p-5 no-print">
       <h3 class="text-sm font-semibold text-slate-200 mb-4">Important Links</h3>
@@ -3388,35 +3385,15 @@ function openPdfPreviewModal(btnElement) {
 <!-- Multi-Source Video & Playlist Controller -->
 <script>
   const detachedSongs = [
-    {
-      type: "mp4",
-      src: "./intro.mp4",
-      thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
-      title: "ITS Intro",
-      artist: "IT SOLUTION OFFICAL"
-    },
-    {
-      type: "youtube",
-      id: "zsOYnYMi3B8",
-      thumb: "https://img.youtube.com/vi/zsOYnYMi3B8/default.jpg",
-      title: "UP POLICE ANTHUM",
-      artist: "UP POLICE"
-    },
-    {
-      type: "youtube",
-      id: "2e4QcK9ap2s",
-      thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
-      title: "iGOT Karmyogi",
-      artist: "iGOT Portal"
-    },
-    {
-      type: "mp4",
-      src: "https://ts.uppolice.gov.in/CCTNS-Training/video/gdregistrion.mp4",
-      thumb: "https://img.youtube.com/vi/2e4QcK9ap2s/default.jpg",
-      title: "GD Registration Training",
-      artist: "UP Police CCTNS Training"
-    }
-  ];
+    // 2. डायरेक्ट MP4 वीडियो
+  {
+    type: "mp4",
+    src: "https://ts.uppolice.gov.in/CCTNS-Training/video/gdregistrion.mp4",
+    thumb: "https://img.youtube.com/vi/zsOYnYMi3B8/default.jpg",
+    title: "GD Registration Training",
+    artist: "UP Police CCTNS Training"
+  }
+ ];
 
   let ytApiReady = false;
   let ytPlayerReady = false;
