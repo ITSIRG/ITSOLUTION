@@ -2717,7 +2717,7 @@ body.drawer-open #sidebar {
     <button type="submit" class="send-btn" id="sendBtn">भेजें</button>
   </form>
 </div>
-  <script>
+<script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSF5-L6XmrIw3Lwx-kCt30DECQyA77NQglX6PlKS-ZeDa8KSksNgvjYZt2hY5Eyg6L-w/exec";
     const AUTO_REFRESH_INTERVAL_MS = 120000;
 
@@ -2898,6 +2898,8 @@ body.drawer-open #sidebar {
     }
 
     function applyFilters() {
+      if (!Array.isArray(masterData) || masterData.length === 0) return;
+
       updateDependentDropdowns();
 
       const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
@@ -3305,65 +3307,66 @@ body.drawer-open #sidebar {
     let pdfLoaderTimer = null;
 
     function convertToPreviewUrl(url) {
-  const cleanUrl = (url || "").trim();
-  if (!cleanUrl) return "";
+      const cleanUrl = (url || "").trim();
+      if (!cleanUrl) return "";
 
-  // Google Drive के /file/d/FILE_ID/view लिंक को /preview में बदलें
-  const driveFileMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (driveFileMatch && driveFileMatch[1]) {
-    return `https://drive.google.com/file/d/${driveFileMatch[1]}/preview`;
-  }
+      // Google Drive के /file/d/FILE_ID/view लिंक को /preview में बदलें
+      const driveFileMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveFileMatch && driveFileMatch[1]) {
+        return `https://drive.google.com/file/d/${driveFileMatch[1]}/preview`;
+      }
 
-  // Google Drive के ?id=FILE_ID लिंक को /preview में बदलें
-  const driveIdMatch = cleanUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (cleanUrl.includes("drive.google.com") && driveIdMatch && driveIdMatch[1]) {
-    return `https://drive.google.com/file/d/${driveIdMatch[1]}/preview`;
-  }
+      // Google Drive के ?id=FILE_ID लिंक को /preview में बदलें
+      const driveIdMatch = cleanUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (cleanUrl.includes("drive.google.com") && driveIdMatch && driveIdMatch[1]) {
+        return `https://drive.google.com/file/d/${driveIdMatch[1]}/preview`;
+      }
 
-  // सामान्य PDF लिंक के लिए पहले जैसा व्यवहार रखें
-  return cleanUrl.includes("#") ? cleanUrl : `${cleanUrl}#toolbar=1&navpanes=0`;
-}
+      // सामान्य PDF लिंक के लिए पहले जैसा व्यवहार रखें
+      return cleanUrl.includes("#") ? cleanUrl : `${cleanUrl}#toolbar=1&navpanes=0`;
+    }
 
-function openPdfPreviewModal(btnElement) {
-  const rawUrl = btnElement ? btnElement.getAttribute("data-pdf-url") : "";
-  const docTitle = (btnElement && btnElement.getAttribute("data-doc-title")) || "Document Preview";
+    function openPdfPreviewModal(btnElement) {
+      const rawUrl = btnElement ? btnElement.getAttribute("data-pdf-url") : "";
+      const docTitle = (btnElement && btnElement.getAttribute("data-doc-title")) || "Document Preview";
 
-  if (!rawUrl || !rawUrl.trim()) {
-    alert("PDF फाइल का लिंक सेट नहीं है!");
-    return;
-  }
+      if (!rawUrl || !rawUrl.trim()) {
+        alert("PDF फाइल का लिंक सेट नहीं है!");
+        return;
+      }
 
-  const targetSrc = convertToPreviewUrl(rawUrl);
-  const modal = document.getElementById("pdfPreviewModal");
-  const frameEl = document.getElementById("pdfPreviewFrame");
-  const loader = document.getElementById("pdfLoader");
-  const titleEl = document.getElementById("pdfModalTitle");
+      const targetSrc = convertToPreviewUrl(rawUrl);
+      const modal = document.getElementById("pdfPreviewModal");
+      const frameEl = document.getElementById("pdfPreviewFrame");
+      const loader = document.getElementById("pdfLoader");
+      const titleEl = document.getElementById("pdfModalTitle");
 
-  if (!modal || !frameEl) return;
+      if (!modal || !frameEl) return;
 
-  if (titleEl) titleEl.textContent = docTitle;
-  if (loader) loader.style.display = "flex";
+      if (titleEl) titleEl.textContent = docTitle;
+      if (loader) loader.style.display = "flex";
 
-  clearTimeout(pdfLoaderTimer);
-  frameEl.src = "about:blank";
+      clearTimeout(pdfLoaderTimer);
+      frameEl.src = "about:blank";
 
-  requestAnimationFrame(() => {
-    frameEl.src = targetSrc;
-  });
+      requestAnimationFrame(() => {
+        frameEl.src = targetSrc;
+      });
 
-  frameEl.onload = function () {
-    clearTimeout(pdfLoaderTimer);
-    if (loader) loader.style.display = "none";
-  };
+      frameEl.onload = function () {
+        clearTimeout(pdfLoaderTimer);
+        if (loader) loader.style.display = "none";
+      };
 
-  pdfLoaderTimer = setTimeout(function () {
-    if (loader) loader.style.display = "none";
-  }, 2000);
+      pdfLoaderTimer = setTimeout(function () {
+        if (loader) loader.style.display = "none";
+      }, 2000);
 
-  modal.classList.add("active");
-  modal.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-}
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
     function closePdfPreviewModal() {
       const modal = document.getElementById("pdfPreviewModal");
       const frameEl = document.getElementById("pdfPreviewFrame");
@@ -3379,285 +3382,287 @@ function openPdfPreviewModal(btnElement) {
       document.body.style.overflow = "";
     }
   </script>
-<!-- YouTube IFrame API -->
-<script src="https://www.youtube.com/iframe_api"></script>
 
-<!-- Multi-Source Video & Playlist Controller -->
-<script>
-  const detachedSongs = [
-	  {
-    type: "youtube",
-    id: "zsOYnYMi3B8",
-    thumb: "https://img.youtube.com/vi/zsOYnYMi3B8/default.jpg",
-    title: "UP POLICE ANTHEM",
-    artist: "UP POLICE"
-  },
-    // 2. डायरेक्ट MP4 वीडियो
-  {
-    type: "mp4",
-    src: "https://ts.uppolice.gov.in/CCTNS-Training/video/gdregistrion.mp4",
-    thumb: "https://img.youtube.com/vi/zsOYnYMi3B8/default.jpg",
-    title: "GD Registration Training",
-    artist: "UP Police CCTNS Training"
-  }
- ];
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
 
-  let ytApiReady = false;
-  let ytPlayerReady = false;
-  let detachedPlayer = null;
-  let activeTrackIndex = 0;
-  let userUnmuted = false;
-  let pendingYouTubeLoad = null;
-  let initialPlaybackStarted = false;
-
-  const portalFrame = document.getElementById("portalFrame");
-  const mp4Player = document.getElementById("mp4Player");
-  const listContainer = document.getElementById("ytDetachedList");
-  const countLabel = document.getElementById("ytPlCount");
-  const soundToggleBtn = document.getElementById("ytDetachedSoundBtn");
-
-  const iconMuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
-  const iconUnmuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
-
-  function syncSoundIcon(isMuted) {
-    if (soundToggleBtn) {
-      soundToggleBtn.innerHTML = isMuted ? iconMuted : iconUnmuted;
-    }
-  }
-
-  function getYouTubeIframe() {
-    return document.querySelector("#mediaStage iframe:not(#portalFrame)");
-  }
-
-  function renderDetachedPlaylist() {
-    if (countLabel) {
-      countLabel.textContent = `${detachedSongs.length} Tracks`;
-    }
-    if (!listContainer) return;
-
-    listContainer.innerHTML = detachedSongs
-      .map((item, i) => {
-        const isPlaying = i === activeTrackIndex;
-        const thumbSrc =
-          item.thumb ||
-          (item.type === "youtube"
-            ? `https://img.youtube.com/vi/${item.id}/default.jpg`
-            : "");
-        return `
-          <div class="yt-pl-card ${isPlaying ? "active" : ""}" onclick="selectDetachedSong(${i})">
-            <img class="yt-pl-thumb" src="${thumbSrc}" alt="${escapeHtmlAttr(item.title)}" loading="lazy" />
-            <div class="yt-pl-meta">
-              <div class="yt-pl-title">${i + 1}. ${escapeHtmlText(item.title)}</div>
-              <div class="yt-pl-sub">${escapeHtmlText(item.artist)}</div>
-            </div>
-            <span class="yt-pl-badge">${isPlaying ? "▶️ Playing" : "Play"}</span>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  function hideNonYouTubeMedia() {
-    if (portalFrame) {
-      portalFrame.classList.add("hidden");
-      portalFrame.style.display = "none";
-      portalFrame.removeAttribute("src");
-    }
-    if (mp4Player) {
-      mp4Player.classList.add("hidden");
-      mp4Player.style.display = "none";
-      mp4Player.onended = null;
-      mp4Player.onerror = null;
-      mp4Player.pause();
-      mp4Player.removeAttribute("src");
-      mp4Player.load();
-    }
-  }
-
-  function pauseYouTubeIfPlaying() {
-    if (detachedPlayer && ytPlayerReady && typeof detachedPlayer.pauseVideo === "function") {
-      try {
-        detachedPlayer.pauseVideo();
-      } catch (_) {}
-    }
-    const ytIframe = getYouTubeIframe();
-    if (ytIframe) {
-      ytIframe.style.display = "none";
-    }
-  }
-
-  function applyYouTubePlayback(videoId, shouldUnmute) {
-    if (!detachedPlayer || !ytPlayerReady) {
-      pendingYouTubeLoad = { videoId, shouldUnmute };
-      return;
-    }
-
-    if (typeof detachedPlayer.loadVideoById === "function") {
-      detachedPlayer.loadVideoById(videoId);
-    }
-
-    if (shouldUnmute) {
-      detachedPlayer.unMute();
-      detachedPlayer.setVolume(100);
-      syncSoundIcon(false);
-    } else {
-      detachedPlayer.mute();
-      syncSoundIcon(true);
-    }
-  }
-
-  function loadMediaItem(item, shouldUnmute = userUnmuted) {
-    if (!item) return;
-
-    if (item.type === "youtube") {
-      hideNonYouTubeMedia();
-      const ytIframe = getYouTubeIframe();
-      if (ytIframe) {
-        ytIframe.style.display = "block";
+  <!-- Multi-Source Video & Playlist Controller -->
+  <script>
+    const detachedSongs = [
+      {
+        type: "youtube",
+        id: "zsOYnYMi3B8",
+        thumb: "https://img.youtube.com/vi/zsOYnYMi3B8/default.jpg",
+        title: "UP POLICE ANTHEM",
+        artist: "UP POLICE"
+      },
+      // 2. डायरेक्ट MP4 वीडियो
+      {
+        type: "mp4",
+        src: "https://ts.uppolice.gov.in/CCTNS-Training/video/gdregistrion.mp4",
+        thumb: "https://img.youtube.com/vi/zsOYnYMi3B8/default.jpg",
+        title: "GD Registration Training",
+        artist: "UP Police CCTNS Training"
       }
-      applyYouTubePlayback(item.id, shouldUnmute);
-      return;
+    ];
+
+    let ytApiReady = false;
+    let ytPlayerReady = false;
+    let detachedPlayer = null;
+    let activeTrackIndex = 0;
+    let userUnmuted = false;
+    let pendingYouTubeLoad = null;
+    let initialPlaybackStarted = false;
+
+    const portalFrame = document.getElementById("portalFrame");
+    const mp4Player = document.getElementById("mp4Player");
+    const listContainer = document.getElementById("ytDetachedList");
+    const countLabel = document.getElementById("ytPlCount");
+    const soundToggleBtn = document.getElementById("ytDetachedSoundBtn");
+
+    const iconMuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+    const iconUnmuted = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+
+    function syncSoundIcon(isMuted) {
+      if (soundToggleBtn) {
+        soundToggleBtn.innerHTML = isMuted ? iconMuted : iconUnmuted;
+      }
     }
 
-    pauseYouTubeIfPlaying();
+    function getYouTubeIframe() {
+      return document.querySelector("#mediaStage iframe:not(#portalFrame)");
+    }
 
-    if (item.type === "mp4" && mp4Player) {
+    function renderDetachedPlaylist() {
+      if (countLabel) {
+        countLabel.textContent = `${detachedSongs.length} Tracks`;
+      }
+      if (!listContainer) return;
+
+      listContainer.innerHTML = detachedSongs
+        .map((item, i) => {
+          const isPlaying = i === activeTrackIndex;
+          const thumbSrc =
+            item.thumb ||
+            (item.type === "youtube"
+              ? `https://img.youtube.com/vi/${item.id}/default.jpg`
+              : "");
+          return `
+            <div class="yt-pl-card ${isPlaying ? "active" : ""}" onclick="selectDetachedSong(${i})">
+              <img class="yt-pl-thumb" src="${thumbSrc}" alt="${escapeHtmlAttr(item.title)}" loading="lazy" />
+              <div class="yt-pl-meta">
+                <div class="yt-pl-title">${i + 1}. ${escapeHtmlText(item.title)}</div>
+                <div class="yt-pl-sub">${escapeHtmlText(item.artist)}</div>
+              </div>
+              <span class="yt-pl-badge">${isPlaying ? "▶️ Playing" : "Play"}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function hideNonYouTubeMedia() {
       if (portalFrame) {
         portalFrame.classList.add("hidden");
         portalFrame.style.display = "none";
         portalFrame.removeAttribute("src");
       }
-
-      mp4Player.classList.remove("hidden");
-      mp4Player.style.display = "block";
-      mp4Player.preload = "metadata";
-      mp4Player.src = item.src;
-      mp4Player.muted = !shouldUnmute;
-      mp4Player.onended = () => {
-        const next = (activeTrackIndex + 1) % detachedSongs.length;
-        selectDetachedSong(next, true);
-      };
-      mp4Player.onerror = () => {
-        console.error("MP4 Load Error:", item.src, mp4Player.error);
-      };
-      syncSoundIcon(mp4Player.muted);
-      mp4Player.play().catch((err) => console.warn("MP4 play warning:", err));
-      return;
-    }
-
-    if (mp4Player) {
-      mp4Player.classList.add("hidden");
-      mp4Player.style.display = "none";
-      mp4Player.onended = null;
-      mp4Player.onerror = null;
-      mp4Player.pause();
-      mp4Player.removeAttribute("src");
-      mp4Player.load();
-    }
-
-    if (portalFrame) {
-      portalFrame.classList.remove("hidden");
-      portalFrame.style.display = "block";
-      portalFrame.src = item.src;
-    }
-  }
-
-  window.onYouTubeIframeAPIReady = function () {
-    ytApiReady = true;
-    const firstYtItem = detachedSongs.find((s) => s.type === "youtube") || detachedSongs[0];
-    if (!firstYtItem) return;
-
-    detachedPlayer = new YT.Player("ytMainPlayer", {
-      videoId: firstYtItem.id,
-      playerVars: {
-        autoplay: detachedSongs[activeTrackIndex]?.type === "youtube" ? 1 : 0,
-        mute: 1,
-        playsinline: 1,
-        rel: 0
-      },
-      events: {
-        onReady: (e) => {
-          ytPlayerReady = true;
-          e.target.mute();
-          if (detachedSongs[activeTrackIndex]?.type === "youtube") {
-            syncSoundIcon(true);
-            if (pendingYouTubeLoad) {
-              const { videoId, shouldUnmute } = pendingYouTubeLoad;
-              pendingYouTubeLoad = null;
-              applyYouTubePlayback(videoId, shouldUnmute);
-            } else {
-              applyYouTubePlayback(detachedSongs[activeTrackIndex].id, userUnmuted);
-            }
-          } else {
-            const ytIframe = getYouTubeIframe();
-            if (ytIframe) ytIframe.style.display = "none";
-            try {
-              e.target.pauseVideo();
-            } catch (_) {}
-          }
-        },
-        onStateChange: (e) => {
-          if (e.data === YT.PlayerState.ENDED && detachedSongs[activeTrackIndex]?.type === "youtube") {
-            const next = (activeTrackIndex + 1) % detachedSongs.length;
-            selectDetachedSong(next, true);
-          }
-        }
+      if (mp4Player) {
+        mp4Player.classList.add("hidden");
+        mp4Player.style.display = "none";
+        mp4Player.onended = null;
+        mp4Player.onerror = null;
+        mp4Player.pause();
+        mp4Player.removeAttribute("src");
+        mp4Player.load();
       }
-    });
-  };
-
-  window.selectDetachedSong = function (index, isAutoAdvance = false) {
-    if (index < 0 || index >= detachedSongs.length) return;
-    if (!isAutoAdvance) {
-      userUnmuted = true;
     }
-    activeTrackIndex = index;
-    renderDetachedPlaylist();
-    loadMediaItem(detachedSongs[index], userUnmuted);
-  };
 
-  window.toggleDetachedSound = function () {
-    const activeItem = detachedSongs[activeTrackIndex];
-    if (activeItem?.type === "mp4" && mp4Player) {
-      mp4Player.muted = !mp4Player.muted;
-      userUnmuted = !mp4Player.muted;
-      syncSoundIcon(mp4Player.muted);
-      if (!mp4Player.muted && mp4Player.paused) {
-        mp4Player.play().catch((err) => console.warn("MP4 unmute play warning:", err));
+    function pauseYouTubeIfPlaying() {
+      if (detachedPlayer && ytPlayerReady && typeof detachedPlayer.pauseVideo === "function") {
+        try {
+          detachedPlayer.pauseVideo();
+        } catch (_) {}
       }
-      return;
+      const ytIframe = getYouTubeIframe();
+      if (ytIframe) {
+        ytIframe.style.display = "none";
+      }
     }
 
-    if (detachedPlayer && ytPlayerReady && typeof detachedPlayer.isMuted === "function") {
-      if (detachedPlayer.isMuted()) {
+    function applyYouTubePlayback(videoId, shouldUnmute) {
+      if (!detachedPlayer || !ytPlayerReady) {
+        pendingYouTubeLoad = { videoId, shouldUnmute };
+        return;
+      }
+
+      if (typeof detachedPlayer.loadVideoById === "function") {
+        detachedPlayer.loadVideoById(videoId);
+      }
+
+      if (shouldUnmute) {
         detachedPlayer.unMute();
         detachedPlayer.setVolume(100);
-        userUnmuted = true;
         syncSoundIcon(false);
       } else {
         detachedPlayer.mute();
-        userUnmuted = false;
         syncSoundIcon(true);
       }
     }
-  };
 
-  function startInitialPlaylistPlayback() {
-    if (initialPlaybackStarted || !detachedSongs.length) return;
-    initialPlaybackStarted = true;
-    activeTrackIndex = 0;
+    function loadMediaItem(item, shouldUnmute = userUnmuted) {
+      if (!item) return;
+
+      if (item.type === "youtube") {
+        hideNonYouTubeMedia();
+        const ytIframe = getYouTubeIframe();
+        if (ytIframe) {
+          ytIframe.style.display = "block";
+        }
+        applyYouTubePlayback(item.id, shouldUnmute);
+        return;
+      }
+
+      pauseYouTubeIfPlaying();
+
+      if (item.type === "mp4" && mp4Player) {
+        if (portalFrame) {
+          portalFrame.classList.add("hidden");
+          portalFrame.style.display = "none";
+          portalFrame.removeAttribute("src");
+        }
+
+        mp4Player.classList.remove("hidden");
+        mp4Player.style.display = "block";
+        mp4Player.preload = "metadata";
+        mp4Player.src = item.src;
+        mp4Player.muted = !shouldUnmute;
+        mp4Player.onended = () => {
+          const next = (activeTrackIndex + 1) % detachedSongs.length;
+          selectDetachedSong(next, true);
+        };
+        mp4Player.onerror = () => {
+          console.error("MP4 Load Error:", item.src, mp4Player.error);
+        };
+        syncSoundIcon(mp4Player.muted);
+        mp4Player.play().catch((err) => console.warn("MP4 play warning:", err));
+        return;
+      }
+
+      if (mp4Player) {
+        mp4Player.classList.add("hidden");
+        mp4Player.style.display = "none";
+        mp4Player.onended = null;
+        mp4Player.onerror = null;
+        mp4Player.pause();
+        mp4Player.removeAttribute("src");
+        mp4Player.load();
+      }
+
+      if (portalFrame) {
+        portalFrame.classList.remove("hidden");
+        portalFrame.style.display = "block";
+        portalFrame.src = item.src;
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      const firstYtItem = detachedSongs.find((s) => s.type === "youtube") || detachedSongs[0];
+      if (!firstYtItem) return;
+
+      detachedPlayer = new YT.Player("ytMainPlayer", {
+        videoId: firstYtItem.id,
+        playerVars: {
+          autoplay: detachedSongs[activeTrackIndex]?.type === "youtube" ? 1 : 0,
+          mute: 1,
+          playsinline: 1,
+          rel: 0
+        },
+        events: {
+          onReady: (e) => {
+            ytPlayerReady = true;
+            e.target.mute();
+            if (detachedSongs[activeTrackIndex]?.type === "youtube") {
+              syncSoundIcon(true);
+              if (pendingYouTubeLoad) {
+                const { videoId, shouldUnmute } = pendingYouTubeLoad;
+                pendingYouTubeLoad = null;
+                applyYouTubePlayback(videoId, shouldUnmute);
+              } else {
+                applyYouTubePlayback(detachedSongs[activeTrackIndex].id, userUnmuted);
+              }
+            } else {
+              const ytIframe = getYouTubeIframe();
+              if (ytIframe) ytIframe.style.display = "none";
+              try {
+                e.target.pauseVideo();
+              } catch (_) {}
+            }
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.ENDED && detachedSongs[activeTrackIndex]?.type === "youtube") {
+              const next = (activeTrackIndex + 1) % detachedSongs.length;
+              selectDetachedSong(next, true);
+            }
+          }
+        }
+      });
+    };
+
+    window.selectDetachedSong = function (index, isAutoAdvance = false) {
+      if (index < 0 || index >= detachedSongs.length) return;
+      if (!isAutoAdvance) {
+        userUnmuted = true;
+      }
+      activeTrackIndex = index;
+      renderDetachedPlaylist();
+      loadMediaItem(detachedSongs[index], userUnmuted);
+    };
+
+    window.toggleDetachedSound = function () {
+      const activeItem = detachedSongs[activeTrackIndex];
+      if (activeItem?.type === "mp4" && mp4Player) {
+        mp4Player.muted = !mp4Player.muted;
+        userUnmuted = !mp4Player.muted;
+        syncSoundIcon(mp4Player.muted);
+        if (!mp4Player.muted && mp4Player.paused) {
+          mp4Player.play().catch((err) => console.warn("MP4 unmute play warning:", err));
+        }
+        return;
+      }
+
+      if (detachedPlayer && ytPlayerReady && typeof detachedPlayer.isMuted === "function") {
+        if (detachedPlayer.isMuted()) {
+          detachedPlayer.unMute();
+          detachedPlayer.setVolume(100);
+          userUnmuted = true;
+          syncSoundIcon(false);
+        } else {
+          detachedPlayer.mute();
+          userUnmuted = false;
+          syncSoundIcon(true);
+        }
+      }
+    };
+
+    function startInitialPlaylistPlayback() {
+      if (initialPlaybackStarted || !detachedSongs.length) return;
+      initialPlaybackStarted = true;
+      activeTrackIndex = 0;
+      renderDetachedPlaylist();
+      loadMediaItem(detachedSongs[0], false);
+    }
+
     renderDetachedPlaylist();
-    loadMediaItem(detachedSongs[0], false);
-  }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startInitialPlaylistPlayback, { once: true });
+    } else {
+      startInitialPlaylistPlayback();
+    }
+  </script>
 
-  renderDetachedPlaylist();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startInitialPlaylistPlayback, { once: true });
-  } else {
-    startInitialPlaylistPlayback();
-  }
-</script>
-<script>
+  <script>
     const BOT_NAME = "OM";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwr_giDfujCHro_hYd0mWeF1s2glFAzj6kXa7jX6hscpm3pV4zbTlLCSdoReZG1wlvJTA/exec";
 
@@ -3762,926 +3767,697 @@ function openPdfPreviewModal(btnElement) {
       }
     });
 
-  (function () {
-    const canvas = document.getElementById('neural-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let width, height, nodes = [];
+    (function () {
+      const canvas = document.getElementById('neural-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width, height, nodes = [];
 
-    const getNodeCount = () => (window.innerWidth < 768 ? 35 : 70);
-    const connectionDistance = 130;
+      const getNodeCount = () => (window.innerWidth < 768 ? 35 : 70);
+      const connectionDistance = 130;
 
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-
-    class Node {
-      constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * 0.6;
-        this.vy = (Math.random() - 0.5) * 0.6;
-        this.radius = Math.random() * 2 + 1.2;
-        this.isAccent = Math.random() > 0.8;
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
       }
 
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-
-        if (this.x < 0 || this.x > width) this.vx *= -1;
-        if (this.y < 0 || this.y > height) this.vy *= -1;
-      }
-
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.isAccent ? '#38bdf8' : 'rgba(148, 163, 184, 0.7)';
-        ctx.fill();
-      }
-    }
-
-    function init() {
-      resize();
-      nodes = [];
-      const count = getNodeCount();
-      for (let i = 0; i < count; i++) {
-        nodes.push(new Node());
-      }
-    }
-
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < nodes.length; i++) {
-        nodes[i].update();
-        nodes[i].draw();
-
-        for (let j = i + 1; j < nodes.length; j++) {
-          const dx = nodes[i].x - nodes[j].x;
-          const dy = nodes[i].y - nodes[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < connectionDistance) {
-            ctx.beginPath();
-            ctx.moveTo(nodes[i].x, nodes[i].y);
-            ctx.lineTo(nodes[j].x, nodes[j].y);
-            const alpha = (1 - dist / connectionDistance) * 0.35;
-            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
+      class Node {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.vx = (Math.random() - 0.5) * 0.6;
+          this.vy = (Math.random() - 0.5) * 0.6;
+          this.radius = Math.random() * 2 + 1.2;
+          this.isAccent = Math.random() > 0.8;
         }
-      }
-      requestAnimationFrame(animate);
-    }
 
-    window.addEventListener('resize', init);
-    init();
-    animate();
-  })();
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
 
-function toggleSopSection(headerBtn) {
-  const currentItem = headerBtn.closest(".sop-acc-item");
-  const container = headerBtn.closest(".sop-accordion-list");
-  if (!currentItem || !container) return;
-
-  const isAlreadyOpen = currentItem.classList.contains("active");
-
-  container.querySelectorAll(".sop-acc-item.active").forEach((item) => {
-    item.classList.remove("active");
-  });
-
-  if (!isAlreadyOpen) {
-    currentItem.classList.add("active");
-  }
-}
-
-function closeSidePanel() {
-  document.querySelectorAll(".side-drawer.open").forEach((el) => {
-    el.classList.remove("open");
-  });
-  const backdrop = document.getElementById("drawer-backdrop");
-  if (backdrop) backdrop.classList.remove("show");
-  document.body.classList.remove("drawer-open");
-}
-
-window.closeSidePanel = closeSidePanel;
-
-(function () {
-  const TRAINING_DOCK_URL =
-    typeof SCRIPT_URL !== "undefined"
-      ? SCRIPT_URL
-      : "https://script.google.com/macros/s/AKfycbzY_F1V5MDSf2UYwTsmWGT6_vzFUbWxaAWxVl7mJUJOp73a5pfFhalE-aY2yWD6gWGB/exec";
-
-  let dockTrainingRecords = [];
-  let isDockTrainingLoading = false;
-
-  function val(row, key, ...fallbacks) {
-    const keys = [key, ...fallbacks];
-    for (const k of keys) {
-      if (row && row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
-        return String(row[k]).trim();
-      }
-    }
-    return "";
-  }
-
-  function isAssignedYes(row) {
-    return val(row, "CCTNS Assigned").toLowerCase() === "yes";
-  }
-
-  function getBaseRecords() {
-    if (typeof masterData !== "undefined" && Array.isArray(masterData) && masterData.length > 0) {
-      return masterData;
-    }
-    return dockTrainingRecords;
-  }
-
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function normalizeGradeStatus(gradeVal, certVal) {
-    const certUpper = String(certVal || "").trim().toUpperCase();
-    const gradeUpper = String(gradeVal || "-").trim().toUpperCase();
-    if (certUpper === "LOCKED" || gradeUpper === "LOCKED") return "LOCKED";
-    if (!gradeUpper || gradeUpper === "N/A" || gradeUpper === "NULL" || gradeUpper === "NONE" || gradeUpper === "-") {
-      return "PENDING";
-    }
-    return gradeUpper;
-  }
-
-  function gradeBadgeClass(status) {
-    if (status === "AA") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
-    if (status === "A") return "bg-blue-500/15 text-blue-300 border-blue-500/30";
-    if (status === "B") return "bg-yellow-500/15 text-yellow-300 border-yellow-500/30";
-    if (status === "C") return "bg-orange-500/15 text-orange-300 border-orange-500/30";
-    if (status === "LOCKED") return "bg-purple-500/15 text-purple-300 border-purple-500/40";
-    return "bg-rose-500/15 text-rose-300 border-rose-500/30";
-  }
-
-  function populateQuickLookupFilters() {
-    const rankSelect = document.getElementById("quickLookupRank");
-    const unitSelect = document.getElementById("quickLookupUnit");
-    const list = getBaseRecords();
-    if (!rankSelect || !unitSelect || !Array.isArray(list)) return;
-
-    const prevRank = rankSelect.value || "ALL";
-    const prevUnit = unitSelect.value || "ALL";
-
-    const ranks = [...new Set(list.map((r) => val(r, "Rank")).filter(Boolean))].sort();
-    const units = [...new Set(list.map((r) => val(r, "Posting Unit")).filter(Boolean))].sort();
-
-    rankSelect.innerHTML =
-      `<option value="ALL">ALL RANKS</option>` +
-      ranks.map((rk) => `<option value="${esc(rk)}">${esc(rk)}</option>`).join("");
-    rankSelect.value = ranks.includes(prevRank) ? prevRank : "ALL";
-
-    unitSelect.innerHTML =
-      `<option value="ALL">ALL UNITS</option>` +
-      units.map((u) => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
-    unitSelect.value = units.includes(prevUnit) ? prevUnit : "ALL";
-  }
-
-  function renderQuickLookupList() {
-    const container = document.getElementById("quickLookupResults");
-    const metaEl = document.getElementById("quickLookupMeta");
-    if (!container) return;
-
-    const list = getBaseRecords();
-    if (!list.length) {
-      if (metaEl) metaEl.textContent = "अभी क्लाउड डेटा उपलब्ध नहीं है।";
-      container.innerHTML = `<div class="data-card text-xs text-slate-400">डेटा सिंक होने की प्रतीक्षा करें।</div>`;
-      return;
-    }
-
-    const query = (document.getElementById("quickLookupSearch")?.value || "").trim().toLowerCase();
-    const rankVal = document.getElementById("quickLookupRank")?.value || "ALL";
-    const unitVal = document.getElementById("quickLookupUnit")?.value || "ALL";
-
-    const matches = list.filter((row) => {
-      const pno = val(row, "PNO");
-      const name = val(row, "Name", "Nam");
-      const rank = val(row, "Rank");
-      const unit = val(row, "Posting Unit");
-      const mobile = val(row, "Mobile", "Mobile Number");
-      const assigned = val(row, "CCTNS Assigned");
-
-      if (rankVal !== "ALL" && rank !== rankVal) return false;
-      if (unitVal !== "ALL" && unit !== unitVal) return false;
-      if (!query) return true;
-      return [pno, name, rank, unit, mobile, assigned].some((v) => v.toLowerCase().includes(query));
-    });
-
-    const shown = matches.slice(0, 50);
-
-    if (metaEl) {
-      metaEl.textContent = matches.length
-        ? `Total ${matches.length.toLocaleString()} Records (Showing ${shown.length})`
-        : "0 Records Found";
-    }
-
-    if (!shown.length) {
-      container.innerHTML = `<div class="data-card text-xs text-slate-400">No Record Found</div>`;
-      return;
-    }
-
-    container.innerHTML = shown
-      .map((r) => {
-        const pno = val(r, "PNO");
-        const name = val(r, "Name", "Nam") || "N/A";
-        const rank = val(r, "Rank");
-        const unit = val(r, "Posting Unit");
-        const mobile = val(r, "Mobile", "Mobile Number");
-        const assigned = val(r, "CCTNS Assigned") || "No";
-
-        const mobileAction = mobile
-          ? `<div class="flex items-center gap-1.5 mt-2">
-               <a href="tel:${esc(mobile)}" class="px-2.5 py-1 rounded bg-emerald-600/25 border border-emerald-400/40 text-emerald-300 text-xs font-mono hover:bg-emerald-600/40">
-                 📞 ${esc(mobile)}
-               </a>
-               <button type="button" onclick="copyQuickMobile('${esc(mobile)}', this)" class="quick-copy-btn">
-                 Copy
-               </button>
-             </div>`
-          : `<div class="text-[11px] text-slate-500 italic mt-1.5">MOBILE NUMBER NOT AVAILABLE</div>`;
-
-        return `
-          <div class="data-card">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="font-semibold text-white">${esc(name)}</span>
-                <span class="block text-[11px] text-slate-400">${esc(rank)}</span>
-              </div>
-              <span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] text-cyan-300 shrink-0">
-                ${esc(pno)}
-              </span>
-            </div>
-            <div class="text-[11px] text-slate-400 mt-1">
-             POSTING UNIT: ${esc(unit || "N/A")}
-            </div>
-<div class="text-[11px] text-slate-400 mt-1">
-              COMMISSIONERATE LUCKNOW 
-            </div>
-
-            ${mobileAction}
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  function getAssignedTrainingRows() {
-    return getBaseRecords().filter((r) => isAssignedYes(r));
-  }
-
-  function populateTrainingDockFilters() {
-    const rankSelect = document.getElementById("trainingQuickRank");
-    const unitSelect = document.getElementById("trainingQuickUnit");
-    if (!rankSelect || !unitSelect) return;
-
-    const assignedRows = getAssignedTrainingRows();
-    const prevRank = rankSelect.value || "ALL";
-    const prevUnit = unitSelect.value || "ALL";
-
-    const ranks = [...new Set(assignedRows.map((r) => val(r, "Rank")).filter(Boolean))].sort();
-    const units = [...new Set(assignedRows.map((r) => val(r, "Posting Unit")).filter(Boolean))].sort();
-
-    rankSelect.innerHTML =
-      `<option value="ALL">ALL RANKS</option>` +
-      ranks.map((rk) => `<option value="${esc(rk)}">${esc(rk)}</option>`).join("");
-    unitSelect.innerHTML =
-      `<option value="ALL">ALL UNITS</option>` +
-      units.map((u) => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
-
-    rankSelect.value = ranks.includes(prevRank) ? prevRank : "ALL";
-    unitSelect.value = units.includes(prevUnit) ? prevUnit : "ALL";
-  }
-
-  async function fetchTrainingDockData(forceRefresh = false) {
-    const metaEl = document.getElementById("trainingQuickMeta");
-    const resultsEl = document.getElementById("trainingQuickResults");
-    if (!resultsEl) return;
-
-    if (!forceRefresh && getBaseRecords().length > 0) {
-      populateTrainingDockFilters();
-      renderTrainingDockList();
-      return;
-    }
-
-    if (isDockTrainingLoading) return;
-    isDockTrainingLoading = true;
-
-    if (metaEl) metaEl.textContent = "डेटा लोड हो रहा है...";
-    resultsEl.innerHTML = `<div class="data-card text-xs text-slate-400">डेटा सिंक होने की प्रतीक्षा करें।</div>`;
-
-    try {
-      const res = await fetch(`${TRAINING_DOCK_URL}?_t=${Date.now()}`, { redirect: "follow" });
-      const data = await res.json();
-      if (data.status === "success") {
-        dockTrainingRecords = Array.isArray(data.records) ? data.records : [];
-        if (typeof masterData !== "undefined" && masterData.length === 0) {
-          masterData = dockTrainingRecords;
+          if (this.x < 0 || this.x > width) this.vx *= -1;
+          if (this.y < 0 || this.y > height) this.vy *= -1;
         }
-        populateTrainingDockFilters();
-        renderTrainingDockList();
-      } else {
-        throw new Error(data.message || "Failed to load training data");
-      }
-    } catch (err) {
-      if (metaEl) metaEl.textContent = "लोड करने में त्रुटि";
-      resultsEl.innerHTML = `<div class="p-3 text-xs text-rose-400">⚠️ ${esc(err.message)}</div>`;
-    } finally {
-      isDockTrainingLoading = false;
-    }
-  }
 
-  function renderTrainingDockList() {
-    const metaEl = document.getElementById("trainingQuickMeta");
-    const resultsEl = document.getElementById("trainingQuickResults");
-    if (!resultsEl) return;
-
-    const query = (document.getElementById("trainingQuickSearch")?.value || "").trim().toLowerCase();
-    const rank = document.getElementById("trainingQuickRank")?.value || "ALL";
-    const unit = document.getElementById("trainingQuickUnit")?.value || "ALL";
-    const cctnsGrade = document.getElementById("trainingQuickCctnsGrade")?.value || "ALL";
-    const nlGrade = document.getElementById("trainingQuickNlGrade")?.value || "ALL";
-
-    const assignedRows = getAssignedTrainingRows();
-
-    const matches = assignedRows.filter((r) => {
-      const pno = val(r, "PNO").toLowerCase();
-      const name = val(r, "Name", "Nam").toLowerCase();
-      const mobile = val(r, "Mobile", "Mobile Number").toLowerCase();
-      const rowRank = val(r, "Rank");
-      const rowUnit = val(r, "Posting Unit");
-
-      const matchText =
-        !query ||
-        pno.includes(query) ||
-        name.includes(query) ||
-        mobile.includes(query) ||
-        rowUnit.toLowerCase().includes(query);
-
-      const matchRank = rank === "ALL" || rowRank === rank;
-      const matchUnit = unit === "ALL" || rowUnit === unit;
-
-      const cctnsStatus = normalizeGradeStatus(val(r, "CCTNS Best Grade"), val(r, "CCTNS Certified"));
-      const nlStatus = normalizeGradeStatus(val(r, "New Laws Best Grade"), val(r, "New Laws Certified"));
-
-      const matchCctns = cctnsGrade === "ALL" || cctnsStatus === cctnsGrade;
-      const matchNl = nlGrade === "ALL" || nlStatus === nlGrade;
-
-      return matchText && matchRank && matchUnit && matchCctns && matchNl;
-    });
-
-    const shown = matches.slice(0, 50);
-
-    if (metaEl) {
-      metaEl.textContent = `Total ${matches.length.toLocaleString()} Records (Showing ${shown.length})`;
-    }
-
-    if (!shown.length) {
-
-      resultsEl.innerHTML = `<div class="data-card text-xs text-slate-400">No Record Found</div>`;
-
-      return;
-    }
-
-    resultsEl.innerHTML = shown
-      .map((r, i) => {
-        const pno = val(r, "PNO");
-        const name = val(r, "Name", "Nam") || "N/A";
-        const rankVal = val(r, "Rank");
-        const unitVal = val(r, "Posting Unit") || "N/A";
-        const mobileVal = val(r, "Mobile", "Mobile Number");
-        const assignedVal = val(r, "CCTNS Assigned") || "Yes";
-        const cctnsCertVal = val(r, "CCTNS Certified") || "No";
-        const cctnsGradeVal = val(r, "CCTNS Best Grade") || "-";
-        const nlCertVal = val(r, "New Laws Certified") || "No";
-        const nlGradeVal = val(r, "New Laws Best Grade") || "-";
-
-        const cctnsStatus = normalizeGradeStatus(cctnsGradeVal, cctnsCertVal);
-        const nlStatus = normalizeGradeStatus(nlGradeVal, nlCertVal);
-
-        return `
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 transition text-xs space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="font-semibold text-white">${esc(name)}</span>
-                <span class="block text-[11px] text-slate-400">${esc(rankVal)}</span>
-              </div>
-              <span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] text-cyan-300 shrink-0">
-                ${esc(pno)}
-              </span>
-            </div>
-            <div class="text-[11px] text-slate-300">
-              <span class="text-slate-400">POSTING UNIT:</span> ${esc(unitVal)} 
-              ${mobileVal ? `<span class="text-slate-500 mx-1"></span>` : ""}
-		<div class="text-[11px] text-slate-300">
-              <span>COMMISSIONERATE LUCKNOW</span>
-		</div>
-    </div>
-
-
-            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
-              <div>
-                <span class="text-slate-400">CCTNS: </span> <span class="text-slate-200">${esc(cctnsCertVal)}</span>
- 		<span class="text-slate-400 ml-1">Grade: </span><span class="px-1.5 py-0.5 rounded border font-bold ${gradeBadgeClass(cctnsStatus)}">${esc(cctnsGradeVal)}</span>
-              </div>
-              <div>
-                <span class="text-slate-400">NCL: </span> <span class="text-slate-200">${esc(nlCertVal)}</span>
-                <span class="text-slate-400 ml-1">Grade: </span><span class="px-1.5 py-0.5 rounded border font-bold ${gradeBadgeClass(nlStatus)}">${esc(nlGradeVal)}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  window.copyQuickMobile = function (num, btnEl) {
-    if (!num || !navigator.clipboard) return;
-    navigator.clipboard.writeText(num).then(() => {
-      if (!btnEl) return;
-      const prev = btnEl.textContent;
-      btnEl.textContent = "Copied!";
-      setTimeout(() => { btnEl.textContent = prev; }, 1200);
-    }).catch(() => {});
-  };
-
-window.openSidePanel = function (side, panelId) {
-    document.querySelectorAll(".side-drawer.open").forEach((el) => {
-      if (el.id !== `side-drawer-${side}`) {
-        el.classList.remove("open");
-      }
-    });
-
-    const drawer = document.getElementById(`side-drawer-${side}`);
-    const backdrop = document.getElementById("drawer-backdrop");
-    const titleEl = document.getElementById(`drawer-title-${side}`);
-    if (!drawer) return;
-
-    drawer.querySelectorAll(".drawer-content").forEach((el) => {
-      el.style.display = "none";
-    });
-
-    const activeSection = document.getElementById(panelId);
-    if (activeSection) {
-      activeSection.style.display = "block";
-      if (titleEl) {
-        titleEl.textContent = side === "left" ? "CCTNS TRAINING" : "CCTNS PHONEBOOK";
-      }
-    }
-
-    // 1. CCTNS Training पैनल खुलने पर फ़िल्टर रीसेट करें
-    if (panelId === "panel-left-1") {
-      const searchEl = document.getElementById("trainingQuickSearch");
-      const rankEl = document.getElementById("trainingQuickRank");
-      const unitEl = document.getElementById("trainingQuickUnit");
-      const cctnsGradeEl = document.getElementById("trainingQuickCctnsGrade");
-      const nlGradeEl = document.getElementById("trainingQuickNlGrade");
-
-      if (searchEl) searchEl.value = "";
-      if (rankEl) rankEl.value = "ALL";
-      if (unitEl) unitEl.value = "ALL";
-      if (cctnsGradeEl) cctnsGradeEl.value = "ALL";
-      if (nlGradeEl) nlGradeEl.value = "ALL";
-
-      fetchTrainingDockData(false);
-    }
-
-    // 2. CCTNS Phonebook पैनल खुलने पर फ़िल्टर रीसेट करें
-    if (panelId === "panel-cctns-quick") {
-      const searchEl = document.getElementById("quickLookupSearch");
-      const rankEl = document.getElementById("quickLookupRank");
-      const unitEl = document.getElementById("quickLookupUnit");
-
-      if (searchEl) searchEl.value = "";
-      if (rankEl) rankEl.value = "ALL";
-      if (unitEl) unitEl.value = "ALL";
-
-      populateQuickLookupFilters();
-      renderQuickLookupList();
-    }
-
-    drawer.classList.add("open");
-    if (backdrop) backdrop.classList.add("show");
-    document.body.classList.add("drawer-open");
-  };
-
-  window.populateQuickLookupFilters = populateQuickLookupFilters;
-  window.renderQuickLookupList = renderQuickLookupList;
-  window.populateTrainingDockFilters = populateTrainingDockFilters;
-  window.fetchTrainingDockData = fetchTrainingDockData;
-  window.renderTrainingDockList = renderTrainingDockList;
-// 1. Training Dock के फ़िल्टर रीसेट करने के लिए
-  function resetTrainingDockFilters() {
-    const searchEl = document.getElementById("trainingQuickSearch");
-    const rankEl = document.getElementById("trainingQuickRank");
-    const unitEl = document.getElementById("trainingQuickUnit");
-    const cctnsGradeEl = document.getElementById("trainingQuickCctnsGrade");
-    const nlGradeEl = document.getElementById("trainingQuickNlGrade");
-
-    if (searchEl) searchEl.value = "";
-    if (rankEl) rankEl.value = "ALL";
-    if (unitEl) unitEl.value = "ALL";
-    if (cctnsGradeEl) cctnsGradeEl.value = "ALL";
-    if (nlGradeEl) nlGradeEl.value = "ALL";
-
-    populateTrainingDockFilters();
-    renderTrainingDockList();
-  }
-
-  // 2. Phonebook (Quick Lookup) Dock के फ़िल्टर रीसेट करने के लिए
-  function resetQuickLookupFilters() {
-    const searchEl = document.getElementById("quickLookupSearch");
-    const rankEl = document.getElementById("quickLookupRank");
-    const unitEl = document.getElementById("quickLookupUnit");
-
-    if (searchEl) searchEl.value = "";
-    if (rankEl) rankEl.value = "ALL";
-    if (unitEl) unitEl.value = "ALL";
-
-    populateQuickLookupFilters();
-    renderQuickLookupList();
-  }
-
-  // दोनों को ग्लोबल (window) पर उपलब्ध कराएं ताकि HTML बटन से कॉल हो सकें
-  window.resetTrainingDockFilters = resetTrainingDockFilters;
-  window.resetQuickLookupFilters = resetQuickLookupFilters;
-})();
-
-</script>      
-<script>
-  /**
-   * Ticker में नया Weekly Course सेट करने के लिए
-   * @param {Array|String} courses - कोर्स का नाम या लिस्ट
-   * @param {Number} baseSpeed - बेस स्पीड (Optional, ऑटो-कैलकुलेट भी होगी)
-   */
-  function updateWeeklyCourseTicker(courses, baseSpeed = null) {
-    const marqueeEl = document.getElementById("latestCourseMarqueeText");
-    if (!marqueeEl) return;
-
-    let finalText = "";
-
-    if (Array.isArray(courses) && courses.length > 0) {
-      finalText = courses.join(" &nbsp;&nbsp;•&nbsp;&nbsp; ");
-      marqueeEl.innerHTML = finalText;
-    } else if (typeof courses === "string" && courses.trim() !== "") {
-      finalText = courses;
-      marqueeEl.textContent = finalText;
-    } else {
-      finalText = "अभी कोई Weekly Course असाइन नहीं किया गया है।";
-      marqueeEl.textContent = finalText;
-    }
-
-    const textLength = marqueeEl.textContent.length;
-    const calculatedDuration = baseSpeed || Math.max(12, Math.round(textLength * 0.22));
-
-    marqueeEl.style.animation = "none";
-    marqueeEl.offsetHeight;
-    marqueeEl.style.animation = `marqueeRTL ${calculatedDuration}s linear infinite`;
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const weeklyCourses = [
-      "किसी भी चैनल को Play करने के लिए उसको Select करें।",
-      "किसी भी चैनल को Search करने के लिए Searchbar का प्रयोग करें"
-    ];
-
-    updateWeeklyCourseTicker(weeklyCourses);
-  });
-</script>
-<img
-  id="robotCursor"
-  src="https://itsirg.github.io/ITSOLUTION/robo-hand.png"
-  alt="Robo Hand Cursor"
-/>
-
-<style>
-  @media (pointer: fine) {
-    *, *::before, *::after {
-      cursor: none !important;
-    }
-  }
-
-  #robotCursor {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-    pointer-events: none;
-    z-index: 2147483647;
-    opacity: 0;
-    will-change: transform, opacity;
-    transition: opacity 0.15s ease;
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
-  }
-
-  #robotCursor.active-tap {
-    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95));
-  }
-</style>
-
-<script>
-  (function () {
-    const roboCursor = document.getElementById("robotCursor");
-    if (!roboCursor) return;
-
-    const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
-    if (!isFinePointer) {
-      roboCursor.style.display = "none";
-      return;
-    }
-
-    const fallbackSvg =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-          <path d="M22 34V14a4 4 0 0 1 8 0v16M30 28V10a4 4 0 0 1 8 0v20M38 30V14a4 4 0 0 1 8 0v20M46 34V20a4 4 0 0 1 8 0v18c0 11-7 18-18 18h-4c-9 0-16-6-18-15l-4-9a3.5 3.5 0 0 1 6.2-3.2L22 34z" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
-          <circle cx="34" cy="41" r="3" fill="#38bdf8"/>
-        </svg>`
-      );
-
-    roboCursor.addEventListener("error", function onImgError() {
-      roboCursor.removeEventListener("error", onImgError);
-      roboCursor.src = fallbackSvg;
-    });
-
-    let mouseX = -100;
-    let mouseY = -100;
-    let isPressed = false;
-    let rafId = null;
-
-    function renderCursor() {
-      rafId = null;
-      const tapTransform = isPressed ? " scale(0.9) rotate(-8deg)" : "";
-      roboCursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-18px, -4px)${tapTransform}`;
-    }
-
-    function scheduleRender() {
-      if (!rafId) {
-        rafId = requestAnimationFrame(renderCursor);
-      }
-    }
-
-    document.addEventListener(
-      "mousemove",
-      (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        roboCursor.style.opacity = "1";
-        scheduleRender();
-      },
-      { passive: true }
-    );
-
-    document.addEventListener("mousedown", () => {
-      isPressed = true;
-      roboCursor.classList.add("active-tap");
-      scheduleRender();
-    });
-
-    document.addEventListener("mouseup", () => {
-      isPressed = false;
-      roboCursor.classList.remove("active-tap");
-      scheduleRender();
-    });
-
-    document.addEventListener("mouseleave", () => {
-      roboCursor.style.opacity = "0";
-    });
-  })();
-</script>
-<script>
-    const PLAYLIST_FILE = "https://shobbdlko.github.io/INDIANIPTV/playlist2.m3u";
-    const ONLY_INDIA_FILTER = true;
-    const PREFERRED_START_INDEX = 11;
-
-    const video = document.getElementById("video");
-    const playlistEl = document.getElementById("playlist");
-    const statusEl = document.getElementById("status");
-    const searchInput = document.getElementById("iptvSearchInput") || document.getElementById("searchInput");
-    const resetChannelBtn = document.getElementById("resetChannelBtn");
-
-    let hls = null;
-    let channels = [];
-    let selectedIndex = -1;
-
-    const INDIA_KEYWORDS = [
-      "india"
-    ];
-
-    const FALLBACK_M3U = `#EXTM3U
-#EXTINF:-1 tvg-country="IN" group-title="India" tvg-name="DD India",DD India
-./dd_india.mp4`;
-
-    function isIndiaChannel(ch) {
-      if (!ONLY_INDIA_FILTER) return true;
-
-      const text = `${ch.country || ""} ${ch.group || ""} ${ch.name || ""} ${ch.url || ""}`.toLowerCase();
-      if (/\b(in|ind)\b/i.test(ch.country || "") || /\b(in|ind)\b/i.test(ch.group || "")) {
-        return true;
-      }
-      return INDIA_KEYWORDS.some((kw) => text.includes(kw));
-    }
-
-    function parseM3U(text) {
-      const lines = text.split(/\r?\n/);
-      const parsed = [];
-      let pending = null;
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
-
-        if (line.startsWith("#EXTINF:")) {
-          const groupMatch = line.match(/group-title="([^"]*)"/i);
-          const countryMatch = line.match(/tvg-country="([^"]*)"/i);
-          const commaIdx = line.lastIndexOf(",");
-          const title = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "Channel";
-          pending = {
-            name: title || "Channel",
-            group: groupMatch ? groupMatch[1] : "India",
-            country: countryMatch ? countryMatch[1] : "",
-            url: ""
-          };
-        } else if (!line.startsWith("#")) {
-          if (pending) {
-            pending.url = line;
-            parsed.push(pending);
-            pending = null;
-          } else {
-            parsed.push({ name: line, group: "India", country: "", url: line });
-          }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = this.isAccent ? '#38bdf8' : 'rgba(148, 163, 184, 0.7)';
+          ctx.fill();
         }
       }
 
-      return parsed.filter(isIndiaChannel);
-    }
+      function init() {
+        resize();
+        nodes = [];
+        const count = getNodeCount();
+        for (let i = 0; i < count; i++) {
+          nodes.push(new Node());
+        }
+      }
 
-    function tryStartPlayback(channelName) {
-      if (!video) return;
-      const promise = video.play();
-      if (promise && typeof promise.catch === "function") {
-        promise.catch(() => {
-          video.muted = true;
-          video.play().catch(() => {
-            if (statusEl) {
-              statusEl.textContent = `Autoplay रुका — "${channelName}" के लिए प्लेयर पर क्लिक करें।`;
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < nodes.length; i++) {
+          nodes[i].update();
+          nodes[i].draw();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < connectionDistance) {
+              ctx.beginPath();
+              ctx.moveTo(nodes[i].x, nodes[i].y);
+              ctx.lineTo(nodes[j].x, nodes[j].y);
+              const alpha = (1 - dist / connectionDistance) * 0.35;
+              ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
             }
-          });
-        });
+          }
+        }
+        requestAnimationFrame(animate);
       }
-    }
 
-    function playChannelByIndex(index) {
-      if (!Array.isArray(channels) || channels.length === 0) return;
+      window.addEventListener('resize', init);
+      init();
+      animate();
+    })();
 
-      const safeIndex = (index >= 0 && index < channels.length) ? index : 0;
-      selectedIndex = safeIndex;
-      const channel = channels[selectedIndex];
-      const url = channel.url.trim();
+    function toggleSopSection(headerBtn) {
+      const currentItem = headerBtn.closest(".sop-acc-item");
+      const container = headerBtn.closest(".sop-accordion-list");
+      if (!currentItem || !container) return;
 
-      document.querySelectorAll(".channel").forEach((el) => {
-        el.classList.toggle("active", Number(el.dataset.index) === selectedIndex);
+      const isAlreadyOpen = currentItem.classList.contains("active");
+
+      container.querySelectorAll(".sop-acc-item.active").forEach((item) => {
+        item.classList.remove("active");
       });
 
-      if (statusEl) {
-        statusEl.textContent = `Playing: ${channel.name}`;
-      }
-
-      if (hls) {
-        hls.destroy();
-        hls = null;
-      }
-
-      if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
-        hls = new window.Hls();
-        hls.loadSource(url);
-        hls.attachMedia(video);
-        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          tryStartPlayback(channel.name);
-        });
-        hls.on(window.Hls.Events.ERROR, (_, data) => {
-          if (data.fatal && statusEl) {
-            statusEl.textContent = `HLS error (${data.type}).`;
-          }
-        });
-      } else if (video) {
-        video.src = url;
-        tryStartPlayback(channel.name);
+      if (!isAlreadyOpen) {
+        currentItem.classList.add("active");
       }
     }
 
-    function renderPlaylist(filterText = "") {
-      if (!playlistEl) return;
-      const q = filterText.trim().toLowerCase();
-      playlistEl.innerHTML = "";
+    function closeSidePanel() {
+      document.querySelectorAll(".side-drawer.open").forEach((el) => {
+        el.classList.remove("open");
+      });
+      const backdrop = document.getElementById("drawer-backdrop");
+      if (backdrop) backdrop.classList.remove("show");
+      document.body.classList.remove("drawer-open");
+    }
 
-      const filtered = channels
-        .map((ch, idx) => ({ ch, idx }))
-        .filter(({ ch }) =>
-          !q || ch.name.toLowerCase().includes(q) || ch.group.toLowerCase().includes(q)
-        );
+    window.closeSidePanel = closeSidePanel;
 
-      if (!filtered.length) {
-        playlistEl.innerHTML = `<div class="channel"><span class="channel-name">Channel Not Found</span></div>`;
+    (function () {
+      const TRAINING_DOCK_URL =
+        typeof SCRIPT_URL !== "undefined"
+          ? SCRIPT_URL
+          : "https://script.google.com/macros/s/AKfycbzY_F1V5MDSf2UYwTsmWGT6_vzFUbWxaAWxVl7mJUJOp73a5pfFhalE-aY2yWD6gWGB/exec";
+
+      let dockTrainingRecords = [];
+      let isDockTrainingLoading = false;
+
+      function val(row, key, ...fallbacks) {
+        const keys = [key, ...fallbacks];
+        for (const k of keys) {
+          if (row && row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
+            return String(row[k]).trim();
+          }
+        }
+        return "";
+      }
+
+      function isAssignedYes(row) {
+        return val(row, "CCTNS Assigned").toLowerCase() === "yes";
+      }
+
+      function getBaseRecords() {
+        if (typeof masterData !== "undefined" && Array.isArray(masterData) && masterData.length > 0) {
+          return masterData;
+        }
+        return dockTrainingRecords;
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeGradeStatus(gradeVal, certVal) {
+        const certUpper = String(certVal || "").trim().toUpperCase();
+        const gradeUpper = String(gradeVal || "-").trim().toUpperCase();
+        if (certUpper === "LOCKED" || gradeUpper === "LOCKED") return "LOCKED";
+        if (!gradeUpper || gradeUpper === "N/A" || gradeUpper === "NULL" || gradeUpper === "NONE" || gradeUpper === "-") {
+          return "PENDING";
+        }
+        return gradeUpper;
+      }
+
+      function gradeBadgeClass(status) {
+        if (status === "AA") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+        if (status === "A") return "bg-blue-500/15 text-blue-300 border-blue-500/30";
+        if (status === "B") return "bg-yellow-500/15 text-yellow-300 border-yellow-500/30";
+        if (status === "C") return "bg-orange-500/15 text-orange-300 border-orange-500/30";
+        if (status === "LOCKED") return "bg-purple-500/15 text-purple-300 border-purple-500/40";
+        return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+      }
+
+      function populateQuickLookupFilters() {
+        const rankSelect = document.getElementById("quickLookupRank");
+        const unitSelect = document.getElementById("quickLookupUnit");
+        const list = getBaseRecords();
+        if (!rankSelect || !unitSelect || !Array.isArray(list)) return;
+
+        const prevRank = rankSelect.value || "ALL";
+        const prevUnit = unitSelect.value || "ALL";
+
+        const ranks = [...new Set(list.map((r) => val(r, "Rank")).filter(Boolean))].sort();
+        const units = [...new Set(list.map((r) => val(r, "Posting Unit")).filter(Boolean))].sort();
+
+        rankSelect.innerHTML =
+          `<option value="ALL">ALL RANKS</option>` +
+          ranks.map((rk) => `<option value="${esc(rk)}">${esc(rk)}</option>`).join("");
+        rankSelect.value = ranks.includes(prevRank) ? prevRank : "ALL";
+
+        unitSelect.innerHTML =
+          `<option value="ALL">ALL UNITS</option>` +
+          units.map((u) => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
+        unitSelect.value = units.includes(prevUnit) ? prevUnit : "ALL";
+      }
+
+      function renderQuickLookupList() {
+        const container = document.getElementById("quickLookupResults");
+        const metaEl = document.getElementById("quickLookupMeta");
+        if (!container) return;
+
+        const list = getBaseRecords();
+        if (!list.length) {
+          if (metaEl) metaEl.textContent = "अभी क्लाउड डेटा उपलब्ध नहीं है।";
+          container.innerHTML = `<div class="data-card text-xs text-slate-400">डेटा सिंक होने की प्रतीक्षा करें।</div>`;
+          return;
+        }
+
+        const query = (document.getElementById("quickLookupSearch")?.value || "").trim().toLowerCase();
+        const rankVal = document.getElementById("quickLookupRank")?.value || "ALL";
+        const unitVal = document.getElementById("quickLookupUnit")?.value || "ALL";
+
+        const matches = list.filter((row) => {
+          const pno = val(row, "PNO");
+          const name = val(row, "Name", "Nam");
+          const rank = val(row, "Rank");
+          const unit = val(row, "Posting Unit");
+          const mobile = val(row, "Mobile", "Mobile Number");
+          const assigned = val(row, "CCTNS Assigned");
+
+          if (rankVal !== "ALL" && rank !== rankVal) return false;
+          if (unitVal !== "ALL" && unit !== unitVal) return false;
+          if (!query) return true;
+          return [pno, name, rank, unit, mobile, assigned].some((v) => v.toLowerCase().includes(query));
+        });
+
+        const shown = matches.slice(0, 50);
+
+        if (metaEl) {
+          metaEl.textContent = matches.length
+            ? `Total ${matches.length.toLocaleString()} Records (Showing ${shown.length})`
+            : "0 Records Found";
+        }
+
+        if (!shown.length) {
+          container.innerHTML = `<div class="data-card text-xs text-slate-400">No Record Found</div>`;
+          return;
+        }
+
+        container.innerHTML = shown
+          .map((r) => {
+            const pno = val(r, "PNO");
+            const name = val(r, "Name", "Nam") || "N/A";
+            const rank = val(r, "Rank");
+            const unit = val(r, "Posting Unit");
+            const mobile = val(r, "Mobile", "Mobile Number");
+
+            const mobileAction = mobile
+              ? `<div class="flex items-center gap-1.5 mt-2">
+                   <a href="tel:${esc(mobile)}" class="px-2.5 py-1 rounded bg-emerald-600/25 border border-emerald-400/40 text-emerald-300 text-xs font-mono hover:bg-emerald-600/40">
+                     📞 ${esc(mobile)}
+                   </a>
+                   <button type="button" onclick="copyQuickMobile('${esc(mobile)}', this)" class="quick-copy-btn">
+                     Copy
+                   </button>
+                 </div>`
+              : `<div class="text-[11px] text-slate-500 italic mt-1.5">MOBILE NUMBER NOT AVAILABLE</div>`;
+
+            return `
+              <div class="data-card">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="font-semibold text-white">${esc(name)}</span>
+                    <span class="block text-[11px] text-slate-400">${esc(rank)}</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] text-cyan-300 shrink-0">
+                    ${esc(pno)}
+                  </span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">
+                  POSTING UNIT: ${esc(unit || "N/A")}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">
+                  COMMISSIONERATE LUCKNOW
+                </div>
+                ${mobileAction}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function getAssignedTrainingRows() {
+        return getBaseRecords().filter((r) => isAssignedYes(r));
+      }
+
+      function populateTrainingDockFilters() {
+        const rankSelect = document.getElementById("trainingQuickRank");
+        const unitSelect = document.getElementById("trainingQuickUnit");
+        if (!rankSelect || !unitSelect) return;
+
+        const assignedRows = getAssignedTrainingRows();
+        const prevRank = rankSelect.value || "ALL";
+        const prevUnit = unitSelect.value || "ALL";
+
+        const ranks = [...new Set(assignedRows.map((r) => val(r, "Rank")).filter(Boolean))].sort();
+        const units = [...new Set(assignedRows.map((r) => val(r, "Posting Unit")).filter(Boolean))].sort();
+
+        rankSelect.innerHTML =
+          `<option value="ALL">ALL RANKS</option>` +
+          ranks.map((rk) => `<option value="${esc(rk)}">${esc(rk)}</option>`).join("");
+        unitSelect.innerHTML =
+          `<option value="ALL">ALL UNITS</option>` +
+          units.map((u) => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
+
+        rankSelect.value = ranks.includes(prevRank) ? prevRank : "ALL";
+        unitSelect.value = units.includes(prevUnit) ? prevUnit : "ALL";
+      }
+
+      async function fetchTrainingDockData(forceRefresh = false) {
+        const metaEl = document.getElementById("trainingQuickMeta");
+        const resultsEl = document.getElementById("trainingQuickResults");
+        if (!resultsEl) return;
+
+        if (!forceRefresh && getBaseRecords().length > 0) {
+          populateTrainingDockFilters();
+          renderTrainingDockList();
+          return;
+        }
+
+        if (isDockTrainingLoading) return;
+        isDockTrainingLoading = true;
+
+        if (metaEl) metaEl.textContent = "डेटा लोड हो रहा है...";
+        resultsEl.innerHTML = `<div class="data-card text-xs text-slate-400">डेटा सिंक होने की प्रतीक्षा करें।</div>`;
+
+        try {
+          const res = await fetch(`${TRAINING_DOCK_URL}?_t=${Date.now()}`, { redirect: "follow" });
+          const data = await res.json();
+          if (data.status === "success") {
+            dockTrainingRecords = Array.isArray(data.records) ? data.records : [];
+            if (typeof masterData !== "undefined" && masterData.length === 0) {
+              masterData = dockTrainingRecords;
+            }
+            populateTrainingDockFilters();
+            renderTrainingDockList();
+          } else {
+            throw new Error(data.message || "Failed to load training data");
+          }
+        } catch (err) {
+          if (metaEl) metaEl.textContent = "लोड करने में त्रुटि";
+          resultsEl.innerHTML = `<div class="p-3 text-xs text-rose-400">⚠️ ${esc(err.message)}</div>`;
+        } finally {
+          isDockTrainingLoading = false;
+        }
+      }
+
+      function renderTrainingDockList() {
+        const metaEl = document.getElementById("trainingQuickMeta");
+        const resultsEl = document.getElementById("trainingQuickResults");
+        if (!resultsEl) return;
+
+        const query = (document.getElementById("trainingQuickSearch")?.value || "").trim().toLowerCase();
+        const rank = document.getElementById("trainingQuickRank")?.value || "ALL";
+        const unit = document.getElementById("trainingQuickUnit")?.value || "ALL";
+        const cctnsGrade = document.getElementById("trainingQuickCctnsGrade")?.value || "ALL";
+        const nlGrade = document.getElementById("trainingQuickNlGrade")?.value || "ALL";
+
+        const assignedRows = getAssignedTrainingRows();
+
+        const matches = assignedRows.filter((r) => {
+          const pno = val(r, "PNO").toLowerCase();
+          const name = val(r, "Name", "Nam").toLowerCase();
+          const mobile = val(r, "Mobile", "Mobile Number").toLowerCase();
+          const rowRank = val(r, "Rank");
+          const rowUnit = val(r, "Posting Unit");
+
+          const matchText =
+            !query ||
+            pno.includes(query) ||
+            name.includes(query) ||
+            mobile.includes(query) ||
+            rowUnit.toLowerCase().includes(query);
+
+          const matchRank = rank === "ALL" || rowRank === rank;
+          const matchUnit = unit === "ALL" || rowUnit === unit;
+
+          const cctnsStatus = normalizeGradeStatus(val(r, "CCTNS Best Grade"), val(r, "CCTNS Certified"));
+          const nlStatus = normalizeGradeStatus(val(r, "New Laws Best Grade"), val(r, "New Laws Certified"));
+
+          const matchCctns = cctnsGrade === "ALL" || cctnsStatus === cctnsGrade;
+          const matchNl = nlGrade === "ALL" || nlStatus === nlGrade;
+
+          return matchText && matchRank && matchUnit && matchCctns && matchNl;
+        });
+
+        const shown = matches.slice(0, 50);
+
+        if (metaEl) {
+          metaEl.textContent = `Total ${matches.length.toLocaleString()} Records (Showing ${shown.length})`;
+        }
+
+        if (!shown.length) {
+          resultsEl.innerHTML = `<div class="data-card text-xs text-slate-400">No Record Found</div>`;
+          return;
+        }
+
+        resultsEl.innerHTML = shown
+          .map((r) => {
+            const pno = val(r, "PNO");
+            const name = val(r, "Name", "Nam") || "N/A";
+            const rankVal = val(r, "Rank");
+            const unitVal = val(r, "Posting Unit") || "N/A";
+            const mobileVal = val(r, "Mobile", "Mobile Number");
+            const cctnsCertVal = val(r, "CCTNS Certified") || "No";
+            const cctnsGradeVal = val(r, "CCTNS Best Grade") || "-";
+            const nlCertVal = val(r, "New Laws Certified") || "No";
+            const nlGradeVal = val(r, "New Laws Best Grade") || "-";
+
+            const cctnsStatus = normalizeGradeStatus(cctnsGradeVal, cctnsCertVal);
+            const nlStatus = normalizeGradeStatus(nlGradeVal, nlCertVal);
+
+            return `
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 transition text-xs space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="font-semibold text-white">${esc(name)}</span>
+                    <span class="block text-[11px] text-slate-400">${esc(rankVal)}</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] text-cyan-300 shrink-0">
+                    ${esc(pno)}
+                  </span>
+                </div>
+                <div class="text-[11px] text-slate-300">
+                  <span class="text-slate-400">POSTING UNIT:</span> ${esc(unitVal)}
+                  ${mobileVal ? `<span class="text-slate-500 mx-1"></span>` : ""}
+                  <div class="text-[11px] text-slate-300">
+                    <span>COMMISSIONERATE LUCKNOW</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
+                  <div>
+                    <span class="text-slate-400">CCTNS: </span> <span class="text-slate-200">${esc(cctnsCertVal)}</span>
+                    <span class="text-slate-400 ml-1">Grade: </span><span class="px-1.5 py-0.5 rounded border font-bold ${gradeBadgeClass(cctnsStatus)}">${esc(cctnsGradeVal)}</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-400">NCL: </span> <span class="text-slate-200">${esc(nlCertVal)}</span>
+                    <span class="text-slate-400 ml-1">Grade: </span><span class="px-1.5 py-0.5 rounded border font-bold ${gradeBadgeClass(nlStatus)}">${esc(nlGradeVal)}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      window.copyQuickMobile = function (num, btnEl) {
+        if (!num || !navigator.clipboard) return;
+        navigator.clipboard.writeText(num).then(() => {
+          if (!btnEl) return;
+          const prev = btnEl.textContent;
+          btnEl.textContent = "Copied!";
+          setTimeout(() => { btnEl.textContent = prev; }, 1200);
+        }).catch(() => {});
+      };
+
+      window.openSidePanel = function (side, panelId) {
+        document.querySelectorAll(".side-drawer.open").forEach((el) => {
+          if (el.id !== `side-drawer-${side}`) {
+            el.classList.remove("open");
+          }
+        });
+
+        const drawer = document.getElementById(`side-drawer-${side}`);
+        const backdrop = document.getElementById("drawer-backdrop");
+        const titleEl = document.getElementById(`drawer-title-${side}`);
+        if (!drawer) return;
+
+        drawer.querySelectorAll(".drawer-content").forEach((el) => {
+          el.style.display = "none";
+        });
+
+        const activeSection = document.getElementById(panelId);
+        if (activeSection) {
+          activeSection.style.display = "block";
+          if (titleEl) {
+            titleEl.textContent = side === "left" ? "CCTNS TRAINING" : "CCTNS PHONEBOOK";
+          }
+        }
+
+        // 1. CCTNS Training पैनल खुलने पर फ़िल्टर रीसेट करें
+        if (panelId === "panel-left-1") {
+          const searchEl = document.getElementById("trainingQuickSearch");
+          const rankEl = document.getElementById("trainingQuickRank");
+          const unitEl = document.getElementById("trainingQuickUnit");
+          const cctnsGradeEl = document.getElementById("trainingQuickCctnsGrade");
+          const nlGradeEl = document.getElementById("trainingQuickNlGrade");
+
+          if (searchEl) searchEl.value = "";
+          if (rankEl) rankEl.value = "ALL";
+          if (unitEl) unitEl.value = "ALL";
+          if (cctnsGradeEl) cctnsGradeEl.value = "ALL";
+          if (nlGradeEl) nlGradeEl.value = "ALL";
+
+          fetchTrainingDockData(false);
+        }
+
+        // 2. CCTNS Phonebook पैनल खुलने पर फ़िल्टर रीसेट करें
+        if (panelId === "panel-cctns-quick") {
+          const searchEl = document.getElementById("quickLookupSearch");
+          const rankEl = document.getElementById("quickLookupRank");
+          const unitEl = document.getElementById("quickLookupUnit");
+
+          if (searchEl) searchEl.value = "";
+          if (rankEl) rankEl.value = "ALL";
+          if (unitEl) unitEl.value = "ALL";
+
+          populateQuickLookupFilters();
+          renderQuickLookupList();
+        }
+
+        drawer.classList.add("open");
+        if (backdrop) backdrop.classList.add("show");
+        document.body.classList.add("drawer-open");
+      };
+
+      window.populateQuickLookupFilters = populateQuickLookupFilters;
+      window.renderQuickLookupList = renderQuickLookupList;
+      window.populateTrainingDockFilters = populateTrainingDockFilters;
+      window.fetchTrainingDockData = fetchTrainingDockData;
+      window.renderTrainingDockList = renderTrainingDockList;
+
+      // 1. Training Dock के फ़िल्टर रीसेट करने के लिए
+      function resetTrainingDockFilters() {
+        const searchEl = document.getElementById("trainingQuickSearch");
+        const rankEl = document.getElementById("trainingQuickRank");
+        const unitEl = document.getElementById("trainingQuickUnit");
+        const cctnsGradeEl = document.getElementById("trainingQuickCctnsGrade");
+        const nlGradeEl = document.getElementById("trainingQuickNlGrade");
+
+        if (searchEl) searchEl.value = "";
+        if (rankEl) rankEl.value = "ALL";
+        if (unitEl) unitEl.value = "ALL";
+        if (cctnsGradeEl) cctnsGradeEl.value = "ALL";
+        if (nlGradeEl) nlGradeEl.value = "ALL";
+
+        populateTrainingDockFilters();
+        renderTrainingDockList();
+      }
+
+      // 2. Phonebook (Quick Lookup) Dock के फ़िल्टर रीसेट करने के लिए
+      function resetQuickLookupFilters() {
+        const searchEl = document.getElementById("quickLookupSearch");
+        const rankEl = document.getElementById("quickLookupRank");
+        const unitEl = document.getElementById("quickLookupUnit");
+
+        if (searchEl) searchEl.value = "";
+        if (rankEl) rankEl.value = "ALL";
+        if (unitEl) unitEl.value = "ALL";
+
+        populateQuickLookupFilters();
+        renderQuickLookupList();
+      }
+
+      // दोनों को ग्लोबल (window) पर उपलब्ध कराएं ताकि HTML बटन से कॉल हो सकें
+      window.resetTrainingDockFilters = resetTrainingDockFilters;
+      window.resetQuickLookupFilters = resetQuickLookupFilters;
+    })();
+  </script>
+
+  <script>
+    /**
+     * Ticker में नया Weekly Course सेट करने के लिए
+     * @param {Array|String} courses - कोर्स का नाम या लिस्ट
+     * @param {Number} baseSpeed - बेस स्पीड (Optional, ऑटो-कैलकुलेट भी होगी)
+     */
+    function updateWeeklyCourseTicker(courses, baseSpeed = null) {
+      const marqueeEl = document.getElementById("latestCourseMarqueeText");
+      if (!marqueeEl) return;
+
+      let finalText = "";
+
+      if (Array.isArray(courses) && courses.length > 0) {
+        finalText = courses.join(" &nbsp;&nbsp;•&nbsp;&nbsp; ");
+        marqueeEl.innerHTML = finalText;
+      } else if (typeof courses === "string" && courses.trim() !== "") {
+        finalText = courses;
+        marqueeEl.textContent = finalText;
+      } else {
+        finalText = "अभी कोई Weekly Course असाइन नहीं किया गया है।";
+        marqueeEl.textContent = finalText;
+      }
+
+      const textLength = marqueeEl.textContent.length;
+      const calculatedDuration = baseSpeed || Math.max(12, Math.round(textLength * 0.22));
+
+      marqueeEl.style.animation = "none";
+      marqueeEl.offsetHeight;
+      marqueeEl.style.animation = `marqueeRTL ${calculatedDuration}s linear infinite`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const weeklyCourses = [];
+      updateWeeklyCourseTicker(weeklyCourses);
+    });
+  </script>
+
+  <img
+    id="robotCursor"
+    src="https://itsirg.github.io/ITSOLUTION/robo-hand.png"
+    alt="Robo Hand Cursor"
+  />
+
+  <style>
+    @media (pointer: fine) {
+      *, *::before, *::after {
+        cursor: none !important;
+      }
+    }
+
+    #robotCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 2147483647;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.15s ease;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+    }
+
+    #robotCursor.active-tap {
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95));
+    }
+  </style>
+
+  <script>
+    (function () {
+      const roboCursor = document.getElementById("robotCursor");
+      if (!roboCursor) return;
+
+      const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+      if (!isFinePointer) {
+        roboCursor.style.display = "none";
         return;
       }
 
-      filtered.forEach(({ ch, idx }) => {
-        const row = document.createElement("div");
-        row.className = "channel" + (idx === selectedIndex ? " active" : "");
-        row.dataset.index = String(idx);
-        row.innerHTML = `
-          <div>
-            <div class="channel-name">${escapeHtml(ch.name)}</div>
-            <div class="channel-group">${escapeHtml(ch.group)}</div>
-          </div>
-        `;
-        row.addEventListener("click", () => playChannelByIndex(idx));
-        playlistEl.appendChild(row);
+      const fallbackSvg =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+            <path d="M22 34V14a4 4 0 0 1 8 0v16M30 28V10a4 4 0 0 1 8 0v20M38 30V14a4 4 0 0 1 8 0v20M46 34V20a4 4 0 0 1 8 0v18c0 11-7 18-18 18h-4c-9 0-16-6-18-15l-4-9a3.5 3.5 0 0 1 6.2-3.2L22 34z" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="34" cy="41" r="3" fill="#38bdf8"/>
+          </svg>`
+        );
+
+      roboCursor.addEventListener("error", function onImgError() {
+        roboCursor.removeEventListener("error", onImgError);
+        roboCursor.src = fallbackSvg;
       });
-    }
 
-    function syncSearchState() {
-      const currentQuery = searchInput ? searchInput.value : "";
-      if (resetChannelBtn) {
-        resetChannelBtn.classList.toggle("has-query", currentQuery.trim().length > 0);
+      let mouseX = -100;
+      let mouseY = -100;
+      let isPressed = false;
+      let rafId = null;
+
+      function renderCursor() {
+        rafId = null;
+        const tapTransform = isPressed ? " scale(0.9) rotate(-8deg)" : "";
+        roboCursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-18px, -4px)${tapTransform}`;
       }
-      renderPlaylist(currentQuery);
-    }
 
-    function resetChannelSearch() {
-      if (!searchInput) return;
-      searchInput.value = "";
-      syncSearchState();
-      searchInput.focus();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    async function loadDefaultPlaylist() {
-      if (statusEl) {
-        statusEl.textContent = "Loading Please Wait...";
-      }
-      try {
-        const res = await fetch(PLAYLIST_FILE, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        channels = parseM3U(text);
-        syncSearchState();
-
-        if (channels.length > 0) {
-          playChannelByIndex(PREFERRED_START_INDEX);
-        } else if (statusEl) {
-          statusEl.textContent = "कोई Indian चैनल नहीं मिला";
-        }
-      } catch (err) {
-        channels = parseM3U(FALLBACK_M3U);
-        syncSearchState();
-        if (channels.length > 0) {
-          playChannelByIndex(0);
-          if (statusEl) {
-            statusEl.textContent = `ऑफ़लाइन फ़ॉलबैक लोड हुआ (${err.message}) — लोकल सर्वर या GitHub Pages पर playlist.m3u सीधे पढ़ी जाएगी।`;
-          }
-        } else if (statusEl) {
-          statusEl.textContent = `playlist.m3u लोड नहीं हो सकी (${err.message}).`;
+      function scheduleRender() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(renderCursor);
         }
       }
-    }
 
-    if (searchInput) {
-      searchInput.addEventListener("input", syncSearchState);
-      searchInput.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          resetChannelSearch();
-        }
+      document.addEventListener(
+        "mousemove",
+        (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          roboCursor.style.opacity = "1";
+          scheduleRender();
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("mousedown", () => {
+        isPressed = true;
+        roboCursor.classList.add("active-tap");
+        scheduleRender();
       });
-    }
 
-    if (resetChannelBtn) {
-      resetChannelBtn.addEventListener("click", resetChannelSearch);
-    }
+      document.addEventListener("mouseup", () => {
+        isPressed = false;
+        roboCursor.classList.remove("active-tap");
+        scheduleRender();
+      });
 
-    loadDefaultPlaylist();
-</script>
+      document.addEventListener("mouseleave", () => {
+        roboCursor.style.opacity = "0";
+      });
+    })();
+  </script>
 </body>
 </html>
