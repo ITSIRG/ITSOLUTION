@@ -1884,13 +1884,26 @@ body.drawer-open #sidebar {
         <div id="ytMainPlayer"></div>
 
         <!-- Direct MP4 Video Player -->
-        <video id="mp4Player" controls playsinline class="hidden w-full h-full object-cover"></video>
+        <video id="mp4Player" controls playsinline preload="metadata" class="hidden w-full h-full object-cover"></video>
 
         <!-- Other Portals / Google Drive Preview Iframe -->
-        <iframe id="portalFrame" class="hidden w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        <iframe
+          id="portalFrame"
+          class="hidden w-full h-full border-0"
+          allow="autoplay; fullscreen"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
 
         <!-- Mute / Unmute Button -->
-        <button type="button" id="ytDetachedSoundBtn" class="yt-mini-sound-btn" onclick="toggleDetachedSound()" title="Mute / Unmute"></button>
+        <button
+          type="button"
+          id="ytDetachedSoundBtn"
+          class="yt-mini-sound-btn"
+          onclick="toggleDetachedSound()"
+          aria-label="Mute or Unmute"
+          title="Mute / Unmute"
+        ></button>
       </div>
     </div>
 
@@ -1901,7 +1914,7 @@ body.drawer-open #sidebar {
           <span>📺 Video Playlist</span>
           <span id="ytPlCount">0 Tracks</span>
         </div>
-        <div id="ytDetachedList" class="yt-pl-scroll"></div>
+        <div id="ytDetachedList" class="yt-pl-scroll flex-1 min-h-[220px]"></div>
       </div>
     </div>
 
@@ -3382,9 +3395,30 @@ body.drawer-open #sidebar {
       document.body.style.overflow = "";
     }
   </script>
+  <!-- YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
 
- <script>
-  function escapeHtmlText(str = "") {
+<!-- Multi-Source Video & Playlist Data -->
+<script>
+  const detachedSongs = [
+    {
+      type: "youtube",
+      id: "3B8WMH6JFSc",
+      thumb: "https://img.youtube.com/vi/3B8WMH6JFSc/hqdefault.jpg",
+      title: "Dil Hai Ki Manta Nahin",
+      artist: "RAHUL GUPTA"
+    },
+    {
+      type: "mp4",
+      src: "./into.mp4",
+      thumb: "",
+      title: "ITS Intro",
+      artist: "IT Solution"
+    }
+  ];
+</script>
+<script>
+  function ytEscapeHtmlText(str = "") {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -3393,8 +3427,15 @@ body.drawer-open #sidebar {
       .replace(/'/g, "&#39;");
   }
 
-  function escapeHtmlAttr(str = "") {
-    return escapeHtmlText(str).replace(/`/g, "&#96;");
+  function ytEscapeHtmlAttr(str = "") {
+    return ytEscapeHtmlText(str).replace(/`/g, "&#96;");
+  }
+
+  function extractYouTubeId(input = "") {
+    const match = String(input).match(
+      /(?:v=|\/embed\/|youtu\.be\/|\/shorts\/)([A-Za-z0-9_-]{11})/
+    );
+    return match ? match[1] : String(input).trim();
   }
 
   let ytApiReady = false;
@@ -3429,25 +3470,25 @@ body.drawer-open #sidebar {
   }
 
   function renderDetachedPlaylist() {
+    const songs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
     if (countLabel) {
-      countLabel.textContent = `${detachedSongs.length} Tracks`;
+      countLabel.textContent = `${songs.length} Tracks`;
     }
     if (!listContainer) return;
 
-    listContainer.innerHTML = detachedSongs
+    listContainer.innerHTML = songs
       .map((item, i) => {
         const isPlaying = i === activeTrackIndex;
+        const ytId = item.type === "youtube" ? extractYouTubeId(item.id || item.url || "") : "";
         const thumbSrc =
           item.thumb ||
-          (item.type === "youtube"
-            ? `https://img.youtube.com/vi/${encodeURIComponent(item.id)}/default.jpg`
-            : "");
+          (ytId ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : "");
         return `
           <div class="yt-pl-card ${isPlaying ? "active" : ""}" data-index="${i}">
-            <img class="yt-pl-thumb" src="${escapeHtmlAttr(thumbSrc)}" alt="${escapeHtmlAttr(item.title)}" loading="lazy" />
+            <img class="yt-pl-thumb" src="${ytEscapeHtmlAttr(thumbSrc)}" alt="${ytEscapeHtmlAttr(item.title || "")}" loading="lazy" />
             <div class="yt-pl-meta">
-              <div class="yt-pl-title">${i + 1}. ${escapeHtmlText(item.title)}</div>
-              <div class="yt-pl-sub">${escapeHtmlText(item.artist)}</div>
+              <div class="yt-pl-title">${i + 1}. ${ytEscapeHtmlText(item.title || "")}</div>
+              <div class="yt-pl-sub">${ytEscapeHtmlText(item.artist || "")}</div>
             </div>
             <span class="yt-pl-badge">${isPlaying ? "Playing" : "Play"}</span>
           </div>
@@ -3505,7 +3546,10 @@ body.drawer-open #sidebar {
     } catch (_) {}
   }
 
-  function applyYouTubePlayback(videoId, shouldUnmute, { forceReload = true } = {}) {
+  function applyYouTubePlayback(rawId, shouldUnmute, { forceReload = true } = {}) {
+    const videoId = extractYouTubeId(rawId);
+    if (!videoId) return;
+
     if (!detachedPlayer || !ytPlayerReady) {
       pendingYouTubeLoad = { videoId, shouldUnmute, forceReload };
       return;
@@ -3522,6 +3566,7 @@ body.drawer-open #sidebar {
   }
 
   function loadMediaItem(item, shouldUnmute = userUnmuted, opts = {}) {
+    const songs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
     if (!item) return;
 
     if (item.type === "youtube") {
@@ -3530,7 +3575,7 @@ body.drawer-open #sidebar {
       if (ytIframe) {
         ytIframe.style.display = "block";
       }
-      applyYouTubePlayback(item.id, shouldUnmute, opts);
+      applyYouTubePlayback(item.id || item.url || "", shouldUnmute, opts);
       return;
     }
 
@@ -3549,8 +3594,8 @@ body.drawer-open #sidebar {
       mp4Player.src = item.src;
       mp4Player.muted = !shouldUnmute;
       mp4Player.onended = () => {
-        if (detachedSongs.length > 1) {
-          const next = (activeTrackIndex + 1) % detachedSongs.length;
+        if (songs.length > 1) {
+          const next = (activeTrackIndex + 1) % songs.length;
           window.selectDetachedSong(next, true);
         }
       };
@@ -3580,16 +3625,19 @@ body.drawer-open #sidebar {
   }
 
   window.onYouTubeIframeAPIReady = function () {
+    const songs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
     ytApiReady = true;
-    const activeItem = detachedSongs[activeTrackIndex];
+
+    const activeItem = songs[activeTrackIndex];
     const firstYtItem =
       (activeItem?.type === "youtube" ? activeItem : null) ||
-      detachedSongs.find((s) => s.type === "youtube");
+      songs.find((s) => s.type === "youtube");
 
-    if (!firstYtItem || !document.getElementById("ytMainPlayer")) return;
+    const firstId = extractYouTubeId(firstYtItem?.id || firstYtItem?.url || "");
+    if (!firstId || !document.getElementById("ytMainPlayer")) return;
 
     detachedPlayer = new YT.Player("ytMainPlayer", {
-      videoId: firstYtItem.id,
+      videoId: firstId,
       playerVars: {
         autoplay: activeItem?.type === "youtube" ? 1 : 0,
         mute: 1,
@@ -3602,7 +3650,8 @@ body.drawer-open #sidebar {
           e.target.mute();
           syncSoundIcon(true);
 
-          if (detachedSongs[activeTrackIndex]?.type === "youtube") {
+          const currentSongs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
+          if (currentSongs[activeTrackIndex]?.type === "youtube") {
             if (pendingYouTubeLoad) {
               const pending = pendingYouTubeLoad;
               pendingYouTubeLoad = null;
@@ -3618,9 +3667,10 @@ body.drawer-open #sidebar {
           }
         },
         onStateChange: (e) => {
-          if (e.data === YT.PlayerState.ENDED && detachedSongs[activeTrackIndex]?.type === "youtube") {
-            if (detachedSongs.length > 1) {
-              const next = (activeTrackIndex + 1) % detachedSongs.length;
+          const currentSongs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
+          if (e.data === YT.PlayerState.ENDED && currentSongs[activeTrackIndex]?.type === "youtube") {
+            if (currentSongs.length > 1) {
+              const next = (activeTrackIndex + 1) % currentSongs.length;
               window.selectDetachedSong(next, true);
             } else {
               e.target.seekTo(0);
@@ -3633,18 +3683,21 @@ body.drawer-open #sidebar {
   };
 
   window.selectDetachedSong = function (index, isAutoAdvance = false) {
-    if (index < 0 || index >= detachedSongs.length) return;
+    const songs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
+    if (index < 0 || index >= songs.length) return;
     if (!isAutoAdvance) {
       userUnmuted = true;
     }
     activeTrackIndex = index;
     ytInitialLoadHandled = true;
     renderDetachedPlaylist();
-    loadMediaItem(detachedSongs[index], userUnmuted, { forceReload: true });
+    loadMediaItem(songs[index], userUnmuted, { forceReload: true });
   };
 
   window.toggleDetachedSound = function () {
-    const activeItem = detachedSongs[activeTrackIndex];
+    const songs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
+    const activeItem = songs[activeTrackIndex];
+
     if (activeItem?.type === "mp4" && mp4Player) {
       mp4Player.muted = !mp4Player.muted;
       userUnmuted = !mp4Player.muted;
@@ -3670,11 +3723,12 @@ body.drawer-open #sidebar {
   };
 
   function startInitialPlaylistPlayback() {
-    if (initialPlaybackStarted || !detachedSongs.length) return;
+    const songs = Array.isArray(window.detachedSongs) ? window.detachedSongs : [];
+    if (initialPlaybackStarted || !songs.length) return;
     initialPlaybackStarted = true;
     activeTrackIndex = 0;
     renderDetachedPlaylist();
-    loadMediaItem(detachedSongs[0], false, { forceReload: false });
+    loadMediaItem(songs[0], false, { forceReload: false });
   }
 
   renderDetachedPlaylist();
@@ -3684,6 +3738,7 @@ body.drawer-open #sidebar {
     startInitialPlaylistPlayback();
   }
 </script>
+
   <script>
     const BOT_NAME = "OM";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwr_giDfujCHro_hYd0mWeF1s2glFAzj6kXa7jX6hscpm3pV4zbTlLCSdoReZG1wlvJTA/exec";
